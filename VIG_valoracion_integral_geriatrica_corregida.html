@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V.I.G. — Valoración Integral Geriátrica · Fisioterapia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --paper:#F1F6FB; --paper-alt:#E4EDF6; --ink:#1C2B3A; --ink-soft:#52697F; --line:#C6D6E5; --card:#FFFFFF;
+  --ok:#2E7D6B; --warn:#B4823D; --danger:#B0463D;
+  --sel:#1565D8; --sel-bg:#1565D81A;
+  --c-paciente:#2E5C8A; --c-escalas:#3E7CB1; --c-nutricion:#2E92A8; --c-metabolismo:#4E6FA3; --c-hidratacion:#1E8FA6;
+  --c-mets:#5B79A6; --c-balance:#3B6E96; --c-dinamometria:#2F5F86; --c-fragilidad:#6E85AC; --c-diagnostico:#274A6B; --c-informe:#12324D;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif; font-size:15px; line-height:1.5;}
+h1,h2,h3,h4{font-family:'Fraunces',serif; font-weight:600; margin:0 0 6px;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:inherit; cursor:pointer;}
+input,select,textarea{font-family:inherit; font-size:14px;}
+
+.app{display:flex; min-height:100vh;}
+.sidebar{width:270px; flex-shrink:0; background:var(--paper-alt); border-right:1px solid var(--line); padding:22px 14px; position:sticky; top:0; height:100vh; overflow-y:auto;}
+.brand{padding:0 8px 18px; border-bottom:1px solid var(--line); margin-bottom:14px;}
+.brand .tag{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft);}
+.brand h1{font-size:26px; margin-top:2px; color:var(--c-informe);}
+.brand .sub{font-size:12.5px; color:var(--ink-soft); margin-top:2px;}
+
+.side-actions{display:flex; flex-direction:column; gap:7px; padding:0 8px 16px; border-bottom:1px solid var(--line); margin-bottom:12px;}
+.side-btn{padding:9px 10px; border-radius:8px; border:1.5px solid var(--sel); background:#fff; color:var(--sel); font-weight:700; font-size:12.5px; text-align:left;}
+.side-btn.solid{background:var(--sel); color:#fff;}
+
+.nav-item{display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:8px; margin-bottom:3px; color:var(--ink-soft); font-size:13.5px; font-weight:500; border-left:3px solid transparent; transition:background .15s;}
+.nav-item:hover{background:#0000000a;}
+.nav-item .dot{width:9px;height:9px;border-radius:50%; flex-shrink:0; background:var(--dot);}
+.nav-item.active{background:var(--sel-bg); color:var(--ink); border-left:3px solid var(--sel); box-shadow:0 1px 3px #0000001a;}
+.nav-num{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft); width:16px;}
+.nav-check{margin-left:auto; color:var(--ok); font-size:12px; font-weight:700;}
+
+.vitals-strip{margin-top:16px; padding:12px 10px; border-radius:10px; background:var(--card); border:1px solid var(--line); font-size:12px;}
+.vitals-strip .vrow{display:flex; justify-content:space-between; padding:2px 0; color:var(--ink-soft);}
+.vitals-strip .vrow b{color:var(--ink); font-family:'IBM Plex Mono',monospace;}
+
+.main{flex:1; padding:34px 44px 80px; max-width:1040px;}
+.section{display:none;}
+.section.active{display:block; animation:fade .25s ease;}
+@keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+.section-head{border-left:5px solid var(--accent); padding:4px 0 4px 16px; margin-bottom:22px;}
+.section-head .eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:600;}
+.section-head h2{font-size:28px;}
+.section-head p{color:var(--ink-soft); font-size:13.5px; margin:4px 0 0; max-width:680px;}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:18px;}
+.card h3{font-size:16px; color:var(--accent); border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:14px;}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px;}
+.field{display:flex; flex-direction:column; gap:5px;}
+.field label{font-size:12px; color:var(--ink-soft); font-weight:600;}
+.field input, .field select, .field textarea{padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--ink);}
+.field textarea{resize:vertical; min-height:60px;}
+.field.full{grid-column:1/-1;}
+
+.pill-group{display:flex; flex-wrap:wrap; gap:8px;}
+.pill{padding:6px 12px; border:1px solid var(--line); border-radius:999px; font-size:12.5px; background:#fff; color:var(--ink-soft); user-select:none; transition:all .12s;}
+.pill.selected{background:var(--sel); color:#fff; border-color:var(--sel); font-weight:600;}
+
+.sexo-pill{padding:8px 18px; border:1.5px solid var(--line); border-radius:999px; font-size:13px; background:#fff; color:var(--ink-soft); font-weight:600; transition:all .12s;}
+.sexo-pill.selected{background:var(--sel); color:#fff; border-color:var(--sel);}
+
+.btn{padding:9px 16px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; font-weight:600; font-size:13px;}
+.btn.ghost{background:transparent; color:var(--accent);}
+.btn.small{padding:5px 10px; font-size:12px;}
+.btn.save{background:var(--sel); border-color:var(--sel);}
+.row-actions{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; align-items:center;}
+
+.scale-item{padding:12px 0; border-bottom:1px dashed var(--line);}
+.scale-item:last-child{border-bottom:none;}
+.scale-item .q{font-size:13.5px; font-weight:600; margin-bottom:8px;}
+.opt-row{display:flex; flex-direction:column; gap:6px;}
+.opt{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); padding:5px 9px; border-radius:6px; border:1px solid transparent; transition:all .12s;}
+.opt:hover{background:#0000000a;}
+.opt.opt-selected{background:var(--sel); color:#fff; border-color:var(--sel); font-weight:600;}
+.opt input{accent-color:#fff;}
+
+.result-box{margin-top:16px; padding:16px 18px; border-radius:10px; background:var(--paper-alt); border-left:4px solid var(--accent, var(--sel));}
+.result-box .score{font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; color:var(--accent, var(--sel));}
+.result-box .interp{font-size:13.5px; margin-top:6px; color:var(--ink);}
+.result-box .formula{font-size:11.5px; color:var(--ink-soft); margin-top:8px; font-style:italic;}
+
+.subtabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+.subtab{padding:7px 12px; border-radius:8px 8px 0 0; font-size:12.5px; font-weight:600; background:var(--paper-alt); color:var(--ink-soft); border:1px solid var(--line); border-bottom:none;}
+.subtab.active{background:var(--sel); color:#fff; border-color:var(--sel);}
+
+table.calc-table{width:100%; border-collapse:collapse; font-size:13px;}
+table.calc-table th, table.calc-table td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:left;}
+table.calc-table th{color:var(--ink-soft); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.03em; background:var(--paper-alt);}
+table.calc-table tr:last-child td{border-bottom:none;}
+.small-btn{border:1px solid var(--line); background:#fff; border-radius:6px; padding:3px 8px; font-size:12px; color:var(--ink-soft);}
+.tag-total{font-family:'IBM Plex Mono',monospace; font-weight:600;}
+
+table.goni-table{width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:6px;}
+table.goni-table th, table.goni-table td{padding:6px 5px; border:1px solid var(--line); text-align:center;}
+table.goni-table th{background:var(--paper-alt); color:var(--ink-soft); font-size:10.5px; text-transform:uppercase;}
+table.goni-table td:first-child, table.goni-table th:first-child{text-align:left;}
+table.goni-table input[type=text], table.goni-table input[type=number]{width:70px; padding:5px; border:1px solid var(--line); border-radius:5px; text-align:center;}
+table.goni-table input.obs{width:130px; text-align:left;}
+table.goni-table select{padding:5px; border:1px solid var(--line); border-radius:5px;}
+.goni-region-title{font-size:14px; font-weight:600; color:var(--accent); margin:16px 0 8px;}
+
+.upload-zone{border:2px dashed var(--line); border-radius:12px; padding:22px; text-align:center; color:var(--ink-soft); font-size:13px; background:var(--paper-alt); cursor:pointer;}
+.photo-grid{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;}
+.photo-thumb{position:relative; width:110px; height:110px; border-radius:8px; overflow:hidden; border:1px solid var(--line);}
+.photo-thumb img{width:100%; height:100%; object-fit:cover;}
+.photo-thumb .rm{position:absolute; top:3px; right:3px; background:#00000099; color:#fff; border:none; border-radius:50%; width:20px; height:20px; font-size:11px; line-height:1;}
+.ai-output{white-space:pre-wrap; font-size:13.5px; line-height:1.6; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-top:14px;}
+.loading-dots::after{content:'…'; animation:blink 1.2s infinite;}
+@keyframes blink{0%,20%{content:'.'} 40%{content:'..'} 60%,100%{content:'...'}}
+
+.badge{display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:600;}
+.badge.ok{background:#2E7D6B22; color:var(--ok);}
+.badge.warn{background:#B4823D22; color:var(--warn);}
+.badge.danger{background:#B0463D22; color:var(--danger);}
+
+.report-block{border-left:6px solid var(--accent); background:var(--card); border-radius:0 12px 12px 0; padding:18px 22px; margin-bottom:18px; border-top:1px solid var(--line); border-right:1px solid var(--line); border-bottom:1px solid var(--line);}
+.report-block .rb-head{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.report-block .rb-num{width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;}
+.report-block h3{color:var(--accent); font-size:15.5px; margin:0;}
+.report-block .kv{display:flex; justify-content:space-between; gap:14px; font-size:13px; padding:4px 0; border-bottom:1px dotted var(--line);}
+.report-block .kv:last-child{border-bottom:none;}
+.report-block .kv span:first-child{color:var(--ink-soft);}
+.print-header{display:none;}
+body.pdf-export .print-header{display:block !important;}
+body.pdf-export .report-block{
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+body.pdf-export table,
+body.pdf-export tr{
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+@media print{
+  .report-block{break-inside:avoid; page-break-inside:avoid;}
+}
+
+#toast{position:fixed; bottom:20px; right:20px; background:var(--sel); color:#fff; padding:12px 18px; border-radius:8px; font-size:13px; font-weight:600; box-shadow:0 4px 14px #00000030; opacity:0; transform:translateY(10px); transition:all .25s; pointer-events:none; z-index:999;}
+#toast.show{opacity:1; transform:translateY(0);}
+
+
+.science-note{margin:14px 0 18px;border:1px solid var(--line);border-radius:10px;background:#F8FBFE;overflow:hidden;}
+.science-note summary{cursor:pointer;padding:10px 13px;font-size:12px;font-weight:700;color:var(--accent);list-style:none;}
+.science-note summary::-webkit-details-marker{display:none;}
+.science-note summary::before{content:'▸';margin-right:7px;}
+.science-note[open] summary::before{content:'▾';}
+.science-note .science-body{padding:0 13px 12px;font-size:11.5px;color:var(--ink-soft);line-height:1.55;}
+.report-cover{background:linear-gradient(135deg,#12324D,#2E5C8A);color:#fff;border-radius:16px;padding:24px 26px;margin-bottom:20px;box-shadow:0 8px 24px #12324D22;}
+.report-cover h1{font-size:26px;margin-bottom:5px;color:#fff;}
+.report-cover p{margin:3px 0;color:#EAF2F8;font-size:12.5px;}
+.report-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px;}
+.report-kpi{background:#FFFFFF1A;border:1px solid #FFFFFF2B;border-radius:10px;padding:10px 12px;}
+.report-kpi span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#D8E7F2;}
+.report-kpi b{display:block;font-family:'IBM Plex Mono',monospace;font-size:17px;margin-top:2px;color:#fff;}
+.report-section-title{font-size:18px;color:var(--c-informe);margin:24px 0 10px;border-bottom:2px solid var(--line);padding-bottom:7px;}
+.report-alert{padding:12px 14px;border-radius:10px;background:#FFF9ED;border-left:4px solid var(--warn);font-size:12.5px;margin-top:12px;}
+.report-conclusion{background:#F3F8FC;border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-size:13.5px;line-height:1.65;}
+.report-recs li{margin-bottom:6px;font-size:13px;}
+.report-footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--ink-soft);}
+@media (max-width:820px){.report-kpis{grid-template-columns:repeat(2,1fr);}}
+
+@media print{
+  .sidebar, .row-actions, .subtabs, .btn{display:none !important;}
+  .main{max-width:100%; padding:0;}
+  .section{display:none !important;}
+  #section-informe{display:block !important;}
+  .print-header{display:block; margin-bottom:20px;}
+  body{background:#fff;}
+}
+@media (max-width:820px){
+  .app{flex-direction:column;}
+  .sidebar{width:100%; height:auto; position:relative;}
+  .main{padding:20px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="tag">Fisioterapia · Geriatría</div>
+      <h1>V.I.G.</h1>
+      <div class="sub">Valoración Integral Geriátrica</div>
+    </div>
+    <div class="side-actions">
+      <button class="side-btn" onclick="cargarEjemplo()">📋 Cargar paciente de ejemplo</button>
+      <button class="side-btn solid" onclick="goTo('informe')">🧾 Generar informe</button>
+      <button class="side-btn" onclick="descargarPDF()">⬇️ Descargar informe en PDF</button>
+    </div>
+    <nav id="nav"></nav>
+    <div class="vitals-strip" id="vitalsStrip">
+      <div class="vrow"><span>Paciente</span><b id="vsNombre">—</b></div>
+      <div class="vrow"><span>Sexo / Edad</span><b id="vsEdad">—</b></div>
+      <div class="vrow"><span>IMC</span><b id="vsImc">—</b></div>
+      <div class="vrow"><span>Dolor (EVA)</span><b id="vsEva">—</b></div>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* =========================================================
+   ESTADO GLOBAL
+========================================================= */
+const state = {
+  paciente:{sexo:''}, antecedentes:{}, farmaco:[],
+  clinica:{}, goniometria:{}, fuerza:{}, tono:{},
+  postural:{imagenes:[], resultado:''},
+  escalas:{barthel:null, lawtonEsc:null, tinettiEq:null, tinettiMa:null, tug:null, womac:null, mmse:null, yesavage:null, mnaCribaje:null, mnaEval:null},
+  nutricion:{consumo:[]},
+  metabolismo:{},
+  hidratacion:{consumoLiquidos:[]},
+  mets:{actividades:[]},
+  balance:{},
+  dinamometria:{},
+  fragilidad:{criterios:{}},
+  diagnostico:{},
+  savedSections:{}
+};
+
+const MODULES = [
+  {id:'paciente', num:1, label:'Registro Integral del Paciente', color:'--c-paciente'},
+  {id:'escalas', num:2, label:'Escalas y Test Geriátricos', color:'--c-escalas'},
+  {id:'nutricion', num:3, label:'Cálculo Nutricional Automatizado', color:'--c-nutricion'},
+  {id:'metabolismo', num:4, label:'Metabolismo Basal y Gasto Energético', color:'--c-metabolismo'},
+  {id:'hidratacion', num:5, label:'Hidratación y Balance Hídrico', color:'--c-hidratacion'},
+  {id:'mets', num:6, label:'Sistema Energético y METs', color:'--c-mets'},
+  {id:'dinamometria', num:7, label:'Fuerza de Agarre / Dinamometría', color:'--c-dinamometria'},
+  {id:'fragilidad', num:8, label:'Clasificación de Fragilidad', color:'--c-fragilidad'},
+  {id:'diagnostico', num:9, label:'Diagnóstico Fisioterapéutico', color:'--c-diagnostico'},
+  {id:'informe', num:10, label:'Informe Final Automatizado', color:'--c-informe'},
+];
+function buildNav(){
+  document.getElementById('nav').innerHTML = MODULES.map(m=>`
+    <div class="nav-item" data-target="${m.id}" style="--dot:var(${m.color})" onclick="goTo('${m.id}')">
+      <span class="nav-num">${String(m.num).padStart(2,'0')}</span><span class="dot"></span><span>${m.label}</span>
+      <span class="nav-check" id="check-${m.id}"></span>
+    </div>`).join('');
+}
+function goTo(id){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.target===id));
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='section-'+id));
+  if(id==='informe') renderInforme();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+
+/* ---- Toast de confirmación ---- */
+let toastTimer;
+function showToast(msg){
+  let t = document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+function saveSection(id,label){
+  state.savedSections[id]=true;
+  const chk = document.getElementById('check-'+id);
+  if(chk) chk.textContent='✓';
+  showToast('Datos guardados correctamente — '+label);
+}
+function saveBtn(id,label){
+  return `<div class="row-actions"><button class="btn save" onclick="saveSection('${id}','${label}')">💾 Guardar sección</button></div>`;
+}
+
+function saveVitals(){
+  document.getElementById('vsNombre').textContent = state.paciente.nombres || '—';
+  document.getElementById('vsEdad').textContent = (state.paciente.sexo||'—')+' · '+(state.paciente.edad?state.paciente.edad+' años':'—');
+  const imc = calcIMC();
+  document.getElementById('vsImc').textContent = imc ? imc.toFixed(1) : '—';
+  document.getElementById('vsEva').textContent = state.clinica.eva!=null ? state.clinica.eva+'/10' : '—';
+}
+function calcIMC(){
+  const p = parseFloat(state.clinica.peso), t = parseFloat(state.clinica.talla);
+  if(!p||!t) return null;
+  return p/Math.pow(t/100,2);
+}
+function imcInterp(imc){
+  if(imc<18.5) return {t:'Bajo peso', c:'warn'};
+  if(imc<25) return {t:'Normal', c:'ok'};
+  if(imc<30) return {t:'Sobrepeso', c:'warn'};
+  return {t:'Obesidad', c:'danger'};
+}
+function markOptSelected(inputEl){
+  if(inputEl.type==='radio'){
+    document.getElementsByName(inputEl.name).forEach(r=>r.closest('.opt').classList.remove('opt-selected'));
+  }
+  const label = inputEl.closest('.opt');
+  if(inputEl.checked) label.classList.add('opt-selected'); else label.classList.remove('opt-selected');
+}
+function renderSexoPills(){
+  return `<div class="field"><label>Sexo</label>
+    <div class="pill-group sexo-group">
+      <span class="sexo-pill" data-val="M" onclick="setSexo('M')">Masculino</span>
+      <span class="sexo-pill" data-val="F" onclick="setSexo('F')">Femenino</span>
+    </div></div>`;
+}
+function setSexo(v){
+  state.paciente.sexo = v;
+  document.querySelectorAll('.sexo-group .sexo-pill').forEach(p=>p.classList.toggle('selected', p.dataset.val===v));
+  saveVitals(); calcMetabolismo(); calcDinamometria();
+}
+function syncSexoPills(){
+  document.querySelectorAll('.sexo-group .sexo-pill').forEach(p=>p.classList.toggle('selected', p.dataset.val===state.paciente.sexo));
+}
+
+/* ---- Peso / Talla / Edad centralizados (IMC automático en toda la app) ---- */
+function updatePeso(val){ state.clinica.peso = val; syncAntropometria(); }
+function updateTalla(val){ state.clinica.talla = val; syncAntropometria(); }
+function updateEdad(val){ state.paciente.edad = val; syncEdadCampos(); saveVitals(); calcMetabolismo(); }
+function syncAntropometria(){
+  ['f_peso_clinica','f_peso_nutricion','f_peso_metabolismo','f_peso_hidratacion'].forEach(id=>{
+    const e=document.getElementById(id); if(e && String(e.value)!==String(state.clinica.peso||'')) e.value = state.clinica.peso||'';
+  });
+  ['f_talla_clinica','f_talla_nutricion','f_talla_metabolismo'].forEach(id=>{
+    const e=document.getElementById(id); if(e && String(e.value)!==String(state.clinica.talla||'')) e.value = state.clinica.talla||'';
+  });
+  renderIMC(); calcNutricion(); calcMetabolismo(); calcHidratacion(); saveVitals(); updateMnaImcAuto();
+}
+function syncEdadCampos(){
+  ['f_edad_paciente','f_edad_metabolismo','f_edad_dinamometria'].forEach(id=>{
+    const e=document.getElementById(id); if(e && String(e.value)!==String(state.paciente.edad||'')) e.value = state.paciente.edad||'';
+  });
+}
+
+const SCIENCE = {
+  paciente:`Valoración geriátrica integral y registro clínico: American Geriatrics Society/British Geriatrics Society; el registro debe integrar antecedentes, función, entorno y factores biopsicosociales. <b>Referencia:</b> Ellis G, Whitehead MA, Robinson D, O'Neill D, Langhorne P. Comprehensive geriatric assessment for older adults admitted to hospital. Cochrane Database Syst Rev. 2011.`,
+  escalas:`Las escalas incluidas son herramientas de tamizaje/valoración y deben interpretarse junto con la evaluación clínica. Se integran Barthel, Lawton-Brody, Tinetti, TUG, WOMAC, MMSE, Yesavage y MNA. <b>Referencias:</b> Mahoney & Barthel (1965); Lawton & Brody (1969); Tinetti (1986); Podsiadlo & Richardson (1991); Folstein et al. (1975); Yesavage et al. (1982); Guigoz (2006); Bellamy et al. (1988).`,
+  nutricion:`Los cálculos base siguen el material de la asignatura: proteína = 1,2 g/kg/día y requerimiento calórico por rango de kcal/kg según actividad. El riesgo nutricional se integra mediante MNA cuando está aplicado. <b>Referencia:</b> Volkert D, et al. ESPEN practical guideline: Clinical nutrition and hydration in geriatrics. Clin Nutr. 2022.`,
+  metabolismo:`Se utiliza Mifflin-St Jeor para estimar metabolismo basal y un factor de actividad para el gasto energético total. <b>Referencia:</b> Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990.`,
+  hidratacion:`El requerimiento inicial de la aplicación usa 30 ml/kg/día, tal como indica el material de la asignatura, y se compara con el consumo registrado. En adultos mayores la hidratación debe individualizarse según situación clínica, función renal, cardíaca y pérdidas. <b>Referencia:</b> Volkert D, et al. ESPEN practical guideline: Clinical nutrition and hydration in geriatrics. Clin Nutr. 2022.`,
+  mets:`El cálculo utiliza MET-minutos/día y MET-minutos/semana. La interpretación de actividad física se presenta como apoyo funcional y no sustituye la valoración clínica. <b>Referencia:</b> Ainsworth BE, et al. 2011 Compendium of Physical Activities. Med Sci Sports Exerc. 2011.`,
+  dinamometria:`La fuerza de prensión es un indicador funcional relevante. Los puntos de corte mostrados se basan en EWGSOP2 y deben correlacionarse con masa muscular y desempeño físico. <b>Referencia:</b> Cruz-Jentoft AJ, et al. Sarcopenia: revised European consensus on definition and diagnosis (EWGSOP2). Age Ageing. 2019.`,
+  fragilidad:`El fenotipo de Fried clasifica 0 criterios como robusto, 1–2 como prefrágil y 3–5 como frágil. La clasificación debe complementarse con evaluación funcional y clínica. <b>Referencia:</b> Fried LP, et al. Frailty in older adults: evidence for a phenotype. J Gerontol A Biol Sci Med Sci. 2001.`,
+  diagnostico:`La interpretación fisioterapéutica integra deficiencias, limitaciones de actividad, restricciones de participación y factores de riesgo, evitando que el resultado sea únicamente numérico. <b>Referencia:</b> World Health Organization. International Classification of Functioning, Disability and Health (ICF). 2001.`,
+  informe:`El informe automatizado organiza resultados, interpretación clínica, conclusiones y recomendaciones. La salida digital es un apoyo para la toma de decisiones y no sustituye el juicio clínico del fisioterapeuta.`
+};
+function scienceNote(key){
+  return `<details class="science-note" style="--accent:var(${key==='paciente'?'--c-paciente':key==='escalas'?'--c-escalas':key==='nutricion'?'--c-nutricion':key==='metabolismo'?'--c-metabolismo':key==='hidratacion'?'--c-hidratacion':key==='mets'?'--c-mets':key==='dinamometria'?'--c-dinamometria':key==='fragilidad'?'--c-fragilidad':key==='diagnostico'?'--c-diagnostico':'--c-informe'})"><summary>Fundamentación científica</summary><div class="science-body">${SCIENCE[key]}</div></details>`;
+}
+
+/* =========================================================
+   1. REGISTRO DEL PACIENTE
+========================================================= */
+function renderPaciente(){
+  return `
+  <div class="section-head" style="--accent:var(--c-paciente)">
+    <div class="eyebrow">Módulo 01</div>
+    <h2>Registro Integral del Paciente</h2>
+    <p>Identificación, antecedentes, anamnesis y valoración clínica general.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-paciente)">1.1 Datos de identificación</h3>
+    <div class="grid">
+      <div class="field"><label>Nombres y apellidos</label><input id="f_nombres" oninput="state.paciente.nombres=this.value; saveVitals()"></div>
+      <div class="field"><label>Historia clínica (N°)</label><input id="f_historia" oninput="state.paciente.historia=this.value"></div>
+      <div class="field"><label>Edad</label><input id="f_edad_paciente" type="number" oninput="updateEdad(this.value)"></div>
+      ${renderSexoPills()}
+      <div class="field"><label>Fecha de nacimiento</label><input id="f_fnac" type="date" oninput="state.paciente.fnac=this.value"></div>
+      <div class="field"><label>Fecha de evaluación</label><input id="f_feval" type="date" oninput="state.paciente.feval=this.value"></div>
+      <div class="field"><label>Cédula</label><input id="f_cedula" oninput="state.paciente.cedula=this.value"></div>
+      <div class="field"><label>Contacto</label><input id="f_contacto" oninput="state.paciente.contacto=this.value"></div>
+      <div class="field full"><label>Dirección / domicilio</label><input id="f_direccion" oninput="state.paciente.direccion=this.value"></div>
+      <div class="field"><label>Persona responsable / cuidador</label><input id="f_cuidador" oninput="state.paciente.cuidador=this.value"></div>
+      <div class="field"><label>Diagnóstico médico</label><input id="f_diagnosticoMedico" oninput="state.paciente.diagnosticoMedico=this.value"></div>
+      <div class="field full"><label>Motivo de consulta</label><textarea id="f_motivo" oninput="state.paciente.motivo=this.value"></textarea></div>
+      <div class="field full"><label>Observaciones</label><textarea id="f_observaciones" oninput="state.paciente.observaciones=this.value"></textarea></div>
+      <div class="field full"><label>Consentimiento informado</label><input type="file" accept="application/pdf,image/*" onchange="state.paciente.consentimiento=this.files[0]?.name || ''"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-paciente)">1.2 Antecedentes</h3>
+    <div class="grid">
+      ${antecedenteBlock('personales','Antecedentes personales',['HTA','Diabetes','Cardiopatía','EPOC','Artrosis','Osteoporosis','Ninguno'])}
+      ${antecedenteBlock('familiares','Antecedentes familiares',['Diabetes','HTA','Enf. cardiovascular','Demencia','Cáncer','Ninguno'])}
+      ${antecedenteBlock('quirurgicos','Antecedentes quirúrgicos',['Prótesis de cadera','Prótesis de rodilla','Cirugía cardíaca','Cirugía abdominal','Ninguno'])}
+      ${antecedenteBlock('traumaticos','Antecedentes traumáticos',['Fractura de cadera','Fractura de muñeca','Fractura vertebral','Esguince','Ninguno'])}
+      ${antecedenteBlock('actuales','Enfermedades actuales',['Osteoartrosis','Parkinson','ACV','Deterioro cognitivo','Depresión','Ninguna'])}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-paciente)">1.3 Anamnesis</h3>
+    <div class="grid">
+      ${antecedenteBlock('alergias','Alergias',['Alimentarias','Medicamentosas','Ambientales','Ninguna'])}
+      ${antecedenteBlock('habitos','Hábitos y estilo de vida',['Sedentario','Activo','Tabaquismo','Alcohol','Dieta equilibrada'])}
+      ${antecedenteBlock('sueno','Hábitos de sueño',['Duerme bien','Insomnio','Sueño fragmentado','Usa medicación para dormir'])}
+      ${antecedenteBlock('caidas','Caídas recientes',['Sin caídas último año','1 caída','2 o más caídas','Con lesión','Sin lesión'])}
+      ${antecedenteBlock('ayudas','Ayudas técnicas utilizadas',['Ninguna','Bastón','Andador','Silla de ruedas','Órtesis'])}
+    </div>
+    <h3 style="color:var(--c-paciente); margin-top:18px">Evaluación del entorno (domicilio)</h3>
+    <div class="grid">
+      ${antecedenteBlock('escaleras','Escaleras',['No tiene','Con pasamanos','Sin pasamanos','Riesgo alto'])}
+      ${antecedenteBlock('iluminacion','Iluminación',['Adecuada','Insuficiente'])}
+      ${antecedenteBlock('obstaculos','Obstáculos',['Sin obstáculos','Cables sueltos','Muebles en el paso','Mascotas'])}
+      ${antecedenteBlock('alfombras','Alfombras',['No tiene','Fijas','Sueltas (riesgo)'])}
+      ${antecedenteBlock('bano','Baño',['Con barras de apoyo','Sin barras','Piso antideslizante','Piso resbaladizo'])}
+      ${antecedenteBlock('dormitorio','Dormitorio',['Cama de altura adecuada','Cama muy alta/baja','Buen acceso'])}
+      ${antecedenteBlock('barras','Barras de apoyo generales',['Presentes','Ausentes'])}
+      ${antecedenteBlock('riesgoCasa','Riesgo de caídas en casa',['Bajo','Moderado','Alto'])}
+    </div>
+    <h3 style="color:var(--c-paciente); margin-top:18px">Área social</h3>
+    <div class="grid">
+      ${antecedenteBlock('conQuienVive','Con quién vive',['Solo/a','Pareja','Familia','Cuidador','Institución'])}
+      ${antecedenteBlock('redApoyo','Red de apoyo familiar',['Fuerte','Moderada','Débil/ausente'])}
+      ${antecedenteBlock('cuidadorPrincipal','Cuidador principal',['Familiar','Contratado','Ninguno'])}
+      ${antecedenteBlock('relacionesSociales','Relaciones sociales',['Activas','Limitadas','Aisladas'])}
+      ${antecedenteBlock('economica','Situación económica',['Estable','Limitada','Depende de terceros'])}
+      ${antecedenteBlock('participacion','Participación social',['Activa (grupos/actividades)','Ocasional','Nula'])}
+      ${antecedenteBlock('condDomicilio','Condiciones del domicilio',['Adecuadas','Precarias'])}
+    </div>
+    <h3 style="color:var(--c-paciente); margin-top:18px">Área farmacológica</h3>
+    <div id="farmacoList"></div>
+    <button class="btn small ghost" onclick="addFarmaco()">+ Agregar medicamento</button>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-paciente)">1.4 Valoración clínica general — Signos vitales</h3>
+    <div class="grid">
+      <div class="field"><label>Frecuencia cardíaca (lpm)</label><input id="f_fc" type="number" oninput="state.clinica.fc=this.value"></div>
+      <div class="field"><label>Frecuencia respiratoria (rpm)</label><input id="f_fr" type="number" oninput="state.clinica.fr=this.value"></div>
+      <div class="field"><label>Presión arterial (mmHg)</label><input id="f_pa" placeholder="120/80" oninput="state.clinica.pa=this.value"></div>
+      <div class="field"><label>Peso (kg)</label><input id="f_peso_clinica" type="number" oninput="updatePeso(this.value)"></div>
+      <div class="field"><label>Talla (cm)</label><input id="f_talla_clinica" type="number" oninput="updateTalla(this.value)"></div>
+      <div class="field"><label>Dolor — Escala EVA (0-10)</label><input id="f_eva" type="range" min="0" max="10" value="0" oninput="state.clinica.eva=this.value; document.getElementById('evaVal').textContent=this.value; saveVitals()"><span id="evaVal" class="mono">0</span>/10</div>
+    </div>
+    <div id="imcResult"></div>
+    <p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px">El IMC se calcula automáticamente a partir del peso y la talla, y se reutiliza en Nutrición, Metabolismo, MNA e Informe final sin necesidad de volver a ingresarlo.</p>
+    <div class="grid" style="margin-top:14px">
+      <div class="field full"><label>Inspección</label><textarea oninput="state.clinica.inspeccion=this.value"></textarea></div>
+      <div class="field full"><label>Palpación</label><textarea oninput="state.clinica.palpacion=this.value"></textarea></div>
+      <div class="field full"><label>Sensibilidad</label><textarea oninput="state.clinica.sensibilidad=this.value"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-paciente)">Fuerza muscular (escala de Daniels, 0–5) por zona corporal</h3>
+    <table class="calc-table">
+      <thead><tr><th>Zona corporal</th><th>Derecha</th><th>Izquierda</th></tr></thead>
+      <tbody>
+        ${['Cuello','Hombro','Codo','Muñeca / mano','Tronco','Cadera','Rodilla','Tobillo / pie'].map(z=>{
+          const zid=slug(z);
+          return `<tr><td>${z}</td>
+          <td><select id="fuerza_${zid}_der" onchange="state.fuerza['${z}_der']=this.value">
+            <option value="">—</option>${[0,1,2,3,4,5].map(n=>`<option value="${n}">${n}/5</option>`).join('')}
+          </select></td>
+          <td><select id="fuerza_${zid}_izq" onchange="state.fuerza['${z}_izq']=this.value">
+            <option value="">—</option>${[0,1,2,3,4,5].map(n=>`<option value="${n}">${n}/5</option>`).join('')}
+          </select></td>
+        </tr>`;}).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-paciente)">Goniometría por segmentos</h3>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-6px">Rangos esperados de referencia y resultado obtenido en el paciente (derecho / izquierdo).</p>
+    ${renderGoniRegion('Cervical', GONI_DATA.cervical)}
+    ${renderGoniRegion('Columna', GONI_DATA.columna)}
+    ${renderGoniRegion('Brazo / Hombro', GONI_DATA.brazo)}
+    ${renderGoniRegion('Codo o antebrazo', GONI_DATA.codo)}
+    ${renderGoniRegion('Cadera', GONI_DATA.cadera)}
+    ${renderGoniRegion('Rodilla', GONI_DATA.rodilla)}
+    ${renderGoniRegion('Tobillo', GONI_DATA.tobillo)}
+    ${renderGoniRegion('Pie', GONI_DATA.pie)}
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-paciente)">Tono y masa muscular</h3>
+    <table class="calc-table">
+      <thead><tr><th>Zona</th><th>Derecha</th><th>Izquierda</th></tr></thead>
+      <tbody>
+        ${['Miembro superior','Miembro inferior','Tronco / axial'].map(z=>{
+          const zid=slug(z);
+          return `<tr><td>${z}</td>
+          <td><select id="tono_${zid}_der" onchange="state.tono['${z}_der']=this.value">
+            <option value="">—</option><option>Normotónico</option><option>Hipotónico</option><option>Hipertónico</option><option>Espástico</option>
+          </select></td>
+          <td><select id="tono_${zid}_izq" onchange="state.tono['${z}_izq']=this.value">
+            <option value="">—</option><option>Normotónico</option><option>Hipotónico</option><option>Hipertónico</option><option>Espástico</option>
+          </select></td>
+        </tr>`;}).join('')}
+      </tbody>
+    </table>
+    <div class="grid" style="margin-top:14px">
+      <div class="field"><label>Circunferencia de pantorrilla (cm)</label><input id="f_pantorrilla" type="number" oninput="state.tono.pantorrilla=this.value"></div>
+      <div class="field"><label>Circunferencia de muslo (cm)</label><input id="f_muslo" type="number" oninput="state.tono.muslo=this.value"></div>
+      <div class="field"><label>Circunferencia de brazo (cm)</label><input id="f_brazoCirc" type="number" oninput="state.tono.brazo=this.value"></div>
+      <div class="field"><label>Longitud de miembro inferior (cm)</label><input id="f_longMI" type="number" oninput="state.tono.longitudMI=this.value"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-paciente)">Análisis postural automático (IA)</h3>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-6px">Sube una o varias fotografías del paciente en bipedestación (anterior, posterior, lateral) para un análisis postural asistido por inteligencia artificial.</p>
+    <div class="upload-zone" onclick="document.getElementById('posturalInput').click()">
+      📷 Haz clic para subir fotografías posturales (puedes seleccionar varias)
+      <input type="file" id="posturalInput" accept="image/*" multiple style="display:none" onchange="handlePosturalUpload(event)">
+    </div>
+    <div class="photo-grid" id="posturalGrid"></div>
+    <div class="row-actions">
+      <button class="btn" style="background:var(--c-paciente); border-color:var(--c-paciente)" onclick="runPosturalAnalysis()">Analizar postura con IA</button>
+    </div>
+    <div id="posturalOutput"></div>
+  </div>
+  ${scienceNote('paciente')}
+  ${saveBtn('paciente','Registro Integral del Paciente')}
+  `;
+}
+function slug(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,''); }
+function antecedenteBlock(key,label,opts){
+  return `<div class="field full">
+    <label>${label}</label>
+    <div class="pill-group" id="pg-${key}">
+      ${opts.map(o=>`<span class="pill" onclick="togglePill(this,'${key}','${o}')">${o}</span>`).join('')}
+    </div>
+    <input placeholder="Especificar / observaciones adicionales" oninput="state.antecedentes['${key}_obs']=this.value" style="margin-top:6px">
+  </div>`;
+}
+function togglePill(elm,key,val){
+  elm.classList.toggle('selected');
+  if(!state.antecedentes[key]) state.antecedentes[key]=[];
+  const arr = state.antecedentes[key];
+  const idx = arr.indexOf(val);
+  if(idx>-1) arr.splice(idx,1); else arr.push(val);
+}
+function addFarmaco(){
+  const idx = state.farmaco.length;
+  state.farmaco.push({});
+  document.getElementById('farmacoList').appendChild(el(`<div class="grid" style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px dashed var(--line)">
+    <div class="field"><label>Medicamento</label><input oninput="state.farmaco[${idx}].nombre=this.value"></div>
+    <div class="field"><label>Dosis</label><input oninput="state.farmaco[${idx}].dosis=this.value"></div>
+    <div class="field"><label>Frecuencia</label><input oninput="state.farmaco[${idx}].frecuencia=this.value"></div>
+    <div class="field"><label>Tiempo de uso</label><input oninput="state.farmaco[${idx}].tiempo=this.value"></div>
+  </div>`));
+}
+function renderIMC(){
+  const imc = calcIMC();
+  const box = document.getElementById('imcResult');
+  if(!box) return;
+  if(!imc){box.innerHTML='';return;}
+  const i = imcInterp(imc);
+  box.innerHTML = `<div class="result-box" style="--accent:var(--c-paciente)"><div class="score">IMC ${imc.toFixed(1)}</div>
+  <div class="interp"><span class="badge ${i.c}">${i.t}</span></div>
+  <div class="formula">IMC = peso (kg) / talla² (m). Clasificación OMS. Cálculo automático.</div></div>`;
+}
+
+/* ---- Goniometría ---- */
+const GONI_DATA = {
+  cervical:[['Flexión','35 – 45°'],['Extensión','35 – 45°'],['Inclinación','45°'],['Rotación','60 – 80°']],
+  columna:[['Inclinación lateral','30 – 40°'],['Rotación de tronco','30 – 45°']],
+  brazo:[['Abducción','160 – 180°'],['Aducción','30°'],['Flexión','150 – 180°'],['Extensión','40 – 60°'],['Rotación externa','70 – 90°'],['Rotación interna','70°']],
+  codo:[['Flexión','150°'],['Extensión','0 – 10°'],['Pronación','80 – 90°'],['Supinación','80 – 90°']],
+  cadera:[['Abducción','45 – 50°'],['Aducción','20 – 30°'],['Flexión','120 – 140°'],['Extensión','10 – 30°'],['Rotación interna','40 – 45°'],['Rotación externa','45 – 50°']],
+  rodilla:[['Flexión','135 – 150°'],['Extensión','0 – 10°']],
+  tobillo:[['Flexión plantar','50°'],['Flexión dorsal','20 – 30°']],
+  pie:[['Inversión','35 – 50°'],['Eversión','15 – 30°']],
+};
+function renderGoniRegion(title, rows){
+  const key = slug(title);
+  return `<div class="goni-region-title">${title}</div>
+  <table class="goni-table">
+    <thead><tr><th>Movimiento</th><th>Rango esperado</th><th>Evaluado</th><th>Resultado Der (°)</th><th>Resultado Izq (°)</th><th>Observaciones</th></tr></thead>
+    <tbody>
+      ${rows.map(([mov,rango])=>{
+        const id = key+'_'+slug(mov);
+        return `<tr>
+          <td>${mov}</td><td class="mono">${rango}</td>
+          <td><input type="checkbox" id="${id}_eval" onchange="state.goniometria['${id}_eval']=this.checked"></td>
+          <td><input type="number" id="${id}_der" onchange="state.goniometria['${id}_der']=this.value"></td>
+          <td><input type="number" id="${id}_izq" onchange="state.goniometria['${id}_izq']=this.value"></td>
+          <td><input type="text" class="obs" id="${id}_obs" onchange="state.goniometria['${id}_obs']=this.value"></td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+
+/* ---- Análisis postural: múltiples fotos ---- */
+function handlePosturalUpload(ev){
+  const files = Array.from(ev.target.files||[]);
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = e=>{ state.postural.imagenes.push(e.target.result); renderPosturalGrid(); };
+    reader.readAsDataURL(file);
+  });
+}
+function renderPosturalGrid(){
+  const grid = document.getElementById('posturalGrid');
+  if(!grid) return;
+  grid.innerHTML = state.postural.imagenes.map((src,i)=>`
+    <div class="photo-thumb"><img src="${src}"><button class="rm" onclick="removePosturalImg(${i})">✕</button></div>`).join('');
+}
+function removePosturalImg(i){ state.postural.imagenes.splice(i,1); renderPosturalGrid(); }
+async function runPosturalAnalysis(){
+  const out = document.getElementById('posturalOutput');
+  if(!state.postural.imagenes.length){ out.innerHTML = `<div class="ai-output">Sube al menos una fotografía postural.</div>`; return; }
+  out.innerHTML = `<div class="ai-output">Analizando alineación postural<span class="loading-dots"></span></div>`;
+  try{
+    const imageBlocks = state.postural.imagenes.map(src=>{
+      const base64 = src.split(',')[1];
+      const mediaType = src.substring(src.indexOf(':')+1, src.indexOf(';'));
+      return {type:"image", source:{type:"base64", media_type:mediaType, data:base64}};
+    });
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6", max_tokens:1000,
+        messages:[{ role:"user", content:[
+          ...imageBlocks,
+          {type:"text", text:"Actúa como fisioterapeuta experto en evaluación postural geriátrica. Estas son una o varias fotografías del mismo paciente en distintas vistas. Analiza en conjunto la alineación de cabeza, hombros, columna, pelvis, rodillas y pies, y la simetría general. Redacta una interpretación clínica breve (máx. 200 palabras), en español, indicando que es un apoyo orientativo y no un diagnóstico definitivo. No inventes datos que no puedas observar."}
+        ]}]
+      })
+    });
+    const data = await response.json();
+    const text = (data.content||[]).map(c=>c.text||'').join('\\n').trim() || 'No se pudo generar el análisis.';
+    state.postural.resultado = text;
+    out.innerHTML = `<div class="ai-output">${text.replace(/</g,'&lt;')}</div>`;
+  }catch(err){
+    out.innerHTML = `<div class="ai-output">No se pudo completar el análisis postural automático (${err.message}). Puedes registrar la observación postural manualmente.</div>`;
+  }
+}
+
+/* =========================================================
+   2. ESCALAS
+========================================================= */
+const BARTHEL = {
+  title:'Índice de Barthel', max:100,
+  items:[
+    {q:'1. Comer', opts:[['Incapaz',0],['Necesita ayuda para cortar, extender mantequilla, usar condimentos, etc.',5],['Independiente',10]]},
+    {q:'2. Trasladarse entre la silla y la cama', opts:[['Incapaz, no se mantiene sentado',0],['Necesita ayuda importante (1 persona entrenada o 2 personas)',5],['Necesita algo de ayuda (pequeña ayuda física o verbal)',10],['Independiente',15]]},
+    {q:'3. Aseo personal', opts:[['Necesita ayuda con el aseo personal',0],['Independiente para lavarse cara, manos, dientes, peinarse y afeitarse',5]]},
+    {q:'4. Uso del retrete', opts:[['Dependiente',0],['Necesita alguna ayuda, pero puede hacer algo solo',5],['Independiente (entrar, salir, limpiarse y vestirse)',10]]},
+    {q:'5. Bañarse/ducharse', opts:[['Dependiente',0],['Independiente para bañarse o ducharse',5]]},
+    {q:'6. Desplazarse', opts:[['Inmóvil',0],['Independiente en silla de ruedas en 50 metros',5],['Anda con pequeña ayuda de una persona (física o verbal)',10],['Independiente al menos 50 m con cualquier tipo de muleta excepto andador',15]]},
+    {q:'7. Subir y bajar escaleras', opts:[['Incapaz',0],['Necesita ayuda física o verbal, puede llevar cualquier tipo de muleta',5],['Independiente para subir y bajar',10]]},
+    {q:'8. Vestirse o desvestirse', opts:[['Dependiente',0],['Necesita ayuda, pero puede hacer la mitad aproximadamente sin ayuda',5],['Independiente incluyendo botones, cremalleras y cordones',10]]},
+    {q:'9. Control de heces', opts:[['Incontinente (o necesita enema)',0],['Accidente excepcional (uno por semana)',5],['Continente',10]]},
+    {q:'10. Control de orina', opts:[['Incontinente o sondado, incapaz de cambiarse la bolsa',0],['Accidente excepcional (máximo uno por 24 horas)',5],['Continente, durante al menos 7 días',10]]},
+  ],
+  interpret(s){
+    if(s>=100) return {t:'Independencia', c:'ok'};
+    if(s>=91) return {t:'Dependencia escasa', c:'ok'};
+    if(s>=61) return {t:'Dependencia moderada', c:'warn'};
+    if(s>=21) return {t:'Dependencia severa', c:'danger'};
+    return {t:'Dependencia total', c:'danger'};
+  }
+};
+const LAWTON = {
+  title:'Escala de Lawton y Brody', max:8,
+  items:[
+    {q:'Capacidad para usar el teléfono', opts:[['Incapaz',0],['Con ayuda',0],['Independiente',1]]},
+    {q:'Ir de compras', opts:[['Incapaz',0],['Necesita compañía',0],['Independiente',1]]},
+    {q:'Preparación de comida', opts:[['Incapaz',0],['Prepara si le dan ingredientes',0],['Independiente',1]]},
+    {q:'Cuidado de la casa', opts:[['No participa',0],['Ayuda en tareas ligeras',0],['Independiente',1]]},
+    {q:'Lavado de ropa', opts:[['Incapaz',0],['Solo prendas pequeñas',0],['Independiente',1]]},
+    {q:'Uso de medios de transporte', opts:[['No viaja',0],['Solo con ayuda/taxi',0],['Independiente',1]]},
+    {q:'Responsabilidad de medicación', opts:[['Incapaz',0],['Si se la preparan',0],['Independiente',1]]},
+    {q:'Manejo de asuntos económicos', opts:[['Incapaz',0],['Maneja pequeñas compras',0],['Independiente',1]]},
+  ],
+  interpret(s){
+    if(s>=8) return {t:'Independiente en AIVD', c:'ok'};
+    if(s>=4) return {t:'Dependencia moderada', c:'warn'};
+    return {t:'Dependencia severa en AIVD', c:'danger'};
+  }
+};
+const TINETTI_EQ = {
+  title:'Tinetti — Equilibrio', max:16,
+  items:[
+    {q:'1. Equilibrio sentado', opts:[['Se recuesta o resbala de la silla',0],['Estable y seguro',1]]},
+    {q:'2. Se levanta', opts:[['Incapaz sin ayuda',0],['Capaz, pero usa los brazos',1],['Capaz sin usar los brazos',2]]},
+    {q:'3. Intenta levantarse', opts:[['Incapaz sin ayuda',0],['Capaz, pero requiere más de un intento',1],['Capaz de un solo intento',2]]},
+    {q:'4. Equilibrio inmediato de pie (15 seg)', opts:[['Inestable (vacila, se balancea)',0],['Estable con bastón o se agarra',1],['Estable sin apoyo',2]]},
+    {q:'5. Equilibrio de pie', opts:[['Inestable',0],['Estable con bastón o abre los pies',1],['Estable sin apoyo y talones cerrados',2]]},
+    {q:'6. Tocado (empujón leve en esternón x3)', opts:[['Comienza a caer',0],['Vacila, se agarra',1],['Estable',2]]},
+    {q:'7. Ojos cerrados (de pie)', opts:[['Inestable',0],['Estable',1]]},
+    {q:'8a. Giro 360° — pasos', opts:[['Pasos discontinuos',0],['Pasos continuos',1]]},
+    {q:'8b. Giro 360° — estabilidad', opts:[['Inestable',0],['Estable',1]]},
+    {q:'9. Sentándose', opts:[['Inseguro, mide mal la distancia y cae en la silla',0],['Usa las manos',1],['Seguro',2]]},
+  ],
+  interpret(s){ return {t:s+' / 16', c:'ok'}; }
+};
+const TINETTI_MA = {
+  title:'Tinetti — Marcha', max:12,
+  items:[
+    {q:'1. Inicio de la marcha', opts:[['Cualquier vacilación o varios intentos por empezar',0],['Sin vacilación',1]]},
+    {q:'2A-i. Balanceo pie derecho — sobrepasa el pie contrario', opts:[['No sobrepasa el pie izquierdo',0],['Sobrepasa el pie izquierdo',1]]},
+    {q:'2A-ii. Balanceo pie derecho — se levanta del piso', opts:[['No se levanta completamente del piso',0],['Se levanta completamente del piso',1]]},
+    {q:'2B-i. Balanceo pie izquierdo — sobrepasa el pie contrario', opts:[['No sobrepasa el pie derecho',0],['Sobrepasa el pie derecho',1]]},
+    {q:'2B-ii. Balanceo pie izquierdo — se levanta del piso', opts:[['No se levanta completamente del piso',0],['Se levanta completamente del piso',1]]},
+    {q:'3. Simetría del paso', opts:[['Longitud del paso derecho desigual al izquierdo',0],['Pasos derechos e izquierdos iguales',1]]},
+    {q:'4. Continuidad de los pasos', opts:[['Discontinuidad de los pasos',0],['Continuidad de los pasos',1]]},
+    {q:'5. Pasos (trayectoria)', opts:[['Desviación marcada',0],['Desviación moderada o usa ayuda',1],['En línea recta sin ayuda',2]]},
+    {q:'6. Tronco', opts:[['Marcado balanceo o usa ayuda',0],['Sin balanceo, pero flexiona rodillas/espalda o abre brazos',1],['Sin balanceo, sin flexión y sin ayuda',2]]},
+    {q:'7. Posición al caminar', opts:[['Talones separados',0],['Talones casi se tocan al caminar',1]]},
+  ],
+  interpret(s){ return {t:s+' / 12', c:'ok'}; }
+};
+function interpretTinettiTotal(total){
+  if(total>24) return {t:'Riesgo de caídas bajo', c:'ok'};
+  if(total>=19) return {t:'Riesgo de caídas', c:'warn'};
+  return {t:'Riesgo alto de caídas', c:'danger'};
+}
+const LIKERT5 = [['Ninguno',0],['Poco',1],['Bastante',2],['Mucho',3],['Muchísimo',4]];
+const WOMAC = {
+  title:'Cuestionario WOMAC', max:96,
+  dolor:['Al andar por terreno llano','Al subir o bajar escaleras','Por la noche en la cama','Al estar sentado o tumbado','Al estar de pie'],
+  rigidez:['Después de despertarse por la mañana','Durante el resto del día, después de estar sentado, tumbado o descansando'],
+  funcion:['Bajar escaleras','Subir escaleras','Levantarse después de estar sentado','Estar de pie','Agacharse para coger algo del suelo','Andar por un terreno llano','Entrar y salir de un coche','Ir de compras','Ponerse las medias o los calcetines','Levantarse de la cama','Quitarse las medias o los calcetines','Estar tumbado en la cama','Entrar y salir de la ducha/bañera','Estar sentado','Sentarse y levantarse del retrete','Hacer tareas domésticas pesadas','Hacer tareas domésticas ligeras'],
+  interpret(pct){
+    if(pct<25) return {t:'Afectación leve', c:'ok'};
+    if(pct<50) return {t:'Afectación moderada', c:'warn'};
+    return {t:'Afectación severa', c:'danger'};
+  }
+};
+const MMSE = {
+  title:'Mini-Mental State Examination (MMSE)',
+  groups:[
+    {name:'Orientación en el tiempo', max:5, items:['Día (fecha)','Mes','Año','Día de la semana','Hora aproximada']},
+    {name:'Orientación en el espacio', max:5, items:['Lugar donde estamos','Piso o departamento','Barrio o parroquia','Ciudad','País']},
+    {name:'Memoria (fijación: papel, bicicleta, cuchara)', max:3, items:['Papel','Bicicleta','Cuchara']},
+    {name:'Atención y cálculo (restar de 7 en 7 desde 100)', max:5, items:['93','86','79','72','65']},
+    {name:'Memoria diferida', max:3, items:['Papel','Bicicleta','Cuchara']},
+    {name:'Denominación', max:2, items:['Lápiz o bolígrafo','Reloj']},
+    {name:'Repetición de una frase ("ni sí, ni no, ni pero")', max:1, items:['Repite correctamente']},
+    {name:'Comprensión — ejecución de orden en 3 pasos', max:3, items:['Toma el papel con la mano derecha','Lo dobla por la mitad','Lo deja en el suelo']},
+    {name:'Lectura ("cierre los ojos")', max:1, items:['Lee y ejecuta']},
+    {name:'Escritura (escribe una frase con mensaje)', max:1, items:['Escribe frase coherente']},
+    {name:'Copia de un dibujo (pentágonos)', max:1, items:['Copia correctamente']},
+  ],
+  interpret(s){
+    if(s>=27) return {t:'Normal', c:'ok'};
+    if(s>=24) return {t:'Sospecha patológica', c:'warn'};
+    if(s>=12) return {t:'Deterioro', c:'danger'};
+    return {t:'Demencia', c:'danger'};
+  }
+};
+const YESAVAGE = {
+  title:'Escala de Depresión Geriátrica de Yesavage (GDS-15)', max:15,
+  items:[
+    {q:'¿Está satisfecho/a con su vida?', opts:[['Sí (0)',0],['No (1)',1]]},
+    {q:'¿Ha renunciado a muchas actividades e intereses?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Siente que su vida está vacía?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Se siente aburrido/a a menudo?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Tiene buen ánimo la mayor parte del tiempo?', opts:[['Sí (0)',0],['No (1)',1]]},
+    {q:'¿Teme que le vaya a pasar algo malo?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Se siente feliz la mayor parte del tiempo?', opts:[['Sí (0)',0],['No (1)',1]]},
+    {q:'¿Se siente a menudo desamparado/a?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Prefiere quedarse en casa antes que salir?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Siente que tiene más problemas de memoria que otros?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Piensa que es maravilloso estar vivo?', opts:[['Sí (0)',0],['No (1)',1]]},
+    {q:'¿Se siente inútil tal como está ahora?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Se siente lleno/a de energía?', opts:[['Sí (0)',0],['No (1)',1]]},
+    {q:'¿Siente que su situación es desesperada?', opts:[['Sí (1)',1],['No (0)',0]]},
+    {q:'¿Cree que la mayoría de la gente está mejor que usted?', opts:[['Sí (1)',1],['No (0)',0]]},
+  ],
+  interpret(s){
+    if(s<=5) return {t:'Sin depresión', c:'ok'};
+    if(s<=9) return {t:'Depresión leve', c:'warn'};
+    return {t:'Depresión establecida', c:'danger'};
+  }
+};
+const MNA_CRIBAJE = {
+  title:'Mini Nutritional Assessment — Cribaje', max:14,
+  items:[
+    {q:'A. ¿Ha perdido el apetito / comido menos en los últimos 3 meses?', opts:[['Ha comido mucho menos',0],['Ha comido menos',1],['Ha comido igual',2]]},
+    {q:'B. Pérdida reciente de peso (3 meses)', opts:[['Pérdida de peso >3 kg',0],['No lo sabe',1],['Pérdida entre 1 y 3 kg',2],['No ha habido pérdida de peso',3]]},
+    {q:'C. Movilidad', opts:[['De la cama al sillón',0],['Autonomía en el interior',1],['Sale de domicilio',2]]},
+    {q:'D. ¿Enfermedad aguda o estrés psicológico en últimos 3 meses?', opts:[['Sí',0],['No',1]]},
+    {q:'E. Problemas neuropsicológicos', opts:[['Demencia o depresión grave',0],['Demencia leve',1],['Sin problemas psicológicos',2]]},
+    {q:'F. Índice de masa corporal (IMC) — calculado automáticamente', opts:[['IMC < 19',0],['19 ≤ IMC < 21',1],['21 ≤ IMC < 23',2],['IMC ≥ 23',3]]},
+  ],
+  interpret(s){
+    if(s>=12) return {t:'Estado nutricional normal', c:'ok'};
+    if(s>=8) return {t:'Riesgo de malnutrición', c:'warn'};
+    return {t:'Malnutrición', c:'danger'};
+  }
+};
+const MNA_EVAL = {
+  title:'Mini Nutritional Assessment — Evaluación', max:16,
+  items:[
+    {q:'G. ¿El paciente vive independiente en su domicilio?', opts:[['Sí',1],['No',0]]},
+    {q:'H. ¿Toma más de 3 medicamentos al día?', opts:[['Sí',0],['No',1]]},
+    {q:'I. ¿Úlceras o lesiones cutáneas?', opts:[['Sí',0],['No',1]]},
+    {q:'J. ¿Cuántas comidas completas toma al día?', opts:[['1 comida',0],['2 comidas',1],['3 comidas',2]]},
+    {q:'K. Consumo: lácteos diario / huevos-legumbres 1-2 veces sem. / carne-pescado-aves diario (n° de "sí")', opts:[['0 o 1 sí',0],['2 sí',0.5],['3 sí',1.0]]},
+    {q:'L. ¿Consume frutas o verduras al menos 2 veces al día?', opts:[['No',0],['Sí',1]]},
+    {q:'M. ¿Cuántos vasos de agua u otros líquidos toma al día?', opts:[['Menos de 3 vasos',0],['De 3 a 5 vasos',0.5],['Más de 5 vasos',1.0]]},
+    {q:'N. Forma de alimentarse', opts:[['Necesita ayuda',0],['Se alimenta solo con dificultad',1],['Se alimenta solo sin dificultad',2]]},
+    {q:'O. ¿Se considera que el paciente está bien nutrido?', opts:[['Malnutrición grave',0],['No lo sabe o malnutrición moderada',1],['Sin problemas de nutrición',2]]},
+    {q:'P. Comparado con personas de su edad, ¿cómo encuentra su estado de salud?', opts:[['Peor',0],['No lo sabe',0.5],['Igual',1.0],['Mejor',2.0]]},
+    {q:'Q. Circunferencia braquial (CB en cm)', opts:[['CB < 21',0],['21 ≤ CB ≤ 22',0.5],['CB > 22',1.0]]},
+    {q:'R. Circunferencia de la pantorrilla (CP en cm)', opts:[['CP ≤ 31',0],['CP ≥ 31',1]]},
+  ],
+  interpret(s){ return {t:s+' / 16', c:'ok'}; }
+};
+function interpretMnaGlobal(total){
+  if(total>=24) return {t:'Estado nutricional normal', c:'ok'};
+  if(total>=17) return {t:'Riesgo de malnutrición', c:'warn'};
+  return {t:'Malnutrición', c:'danger'};
+}
+function renderEscalas(){
+  const tabs = [
+    {id:'barthel',label:'Barthel'},{id:'lawton',label:'Lawton y Brody'},
+    {id:'tinetti',label:'Tinetti'},{id:'tug',label:'TUG'},
+    {id:'womac',label:'WOMAC'},{id:'mmse',label:'MMSE'},
+    {id:'yesavage',label:'Yesavage'},{id:'mna',label:'MNA'},
+  ];
+  return `
+  <div class="section-head" style="--accent:var(--c-escalas)">
+    <div class="eyebrow">Módulo 02</div>
+    <h2>Escalas y Test Geriátricos</h2>
+    <p>Escalas y tests geriátricos estandarizados, con puntuación, clasificación e interpretación automática para apoyar el razonamiento fisioterapéutico.</p>
+  </div>
+  <div class="subtabs" id="escalaSubtabs">
+    ${tabs.map((t,i)=>`<div class="subtab ${i===0?'active':''}" data-tab="${t.id}" onclick="showEscalaTab('${t.id}')">${t.label}</div>`).join('')}
+  </div>
+  ${scienceNote('escalas')}
+  ${saveBtn('escalas','Escalas y Test Geriátricos')}
+  <div id="escalaContent" style="margin-top:16px"></div>`;
+}
+function showEscalaTab(id){
+  document.querySelectorAll('#escalaSubtabs .subtab').forEach(t=>t.classList.toggle('active', t.dataset.tab===id));
+  const content = document.getElementById('escalaContent');
+  if(id==='tug'){ content.innerHTML = renderTUG(); rehydrateTug(); return; }
+  if(id==='tinetti'){
+    content.innerHTML = renderScale('tinettiEq',TINETTI_EQ) + renderScale('tinettiMa',TINETTI_MA) + `<div class="card"><h3 style="color:var(--c-escalas)">Puntuación total de Tinetti</h3><div id="result-tinettiTotal"></div></div>`;
+    rehydrateGenericScale('tinettiEq',TINETTI_EQ,16); rehydrateGenericScale('tinettiMa',TINETTI_MA,12); updateTinettiTotal();
+    return;
+  }
+  if(id==='womac'){ content.innerHTML = renderWomac(); rehydrateWomac(); return; }
+  if(id==='mmse'){ content.innerHTML = renderMmse(); rehydrateMmse(); return; }
+  if(id==='mna'){
+    content.innerHTML = renderMnaCribaje() + renderScale('mnaEval',MNA_EVAL) + `<div class="card"><h3 style="color:var(--c-escalas)">Puntuación global MNA (Cribaje + Evaluación)</h3><div id="result-mnaTotal"></div></div>`;
+    rehydrateMnaCribaje(); rehydrateGenericScale('mnaEval',MNA_EVAL,16); updateMnaTotal();
+    return;
+  }
+  const map = {barthel:BARTHEL, lawton:LAWTON, yesavage:YESAVAGE};
+  const key = id==='lawton'?'lawtonEsc':id;
+  content.innerHTML = renderScale(key, map[id]);
+  rehydrateGenericScale(key, map[id]);
+}
+function renderScale(key, s){
+  return `<div class="card">
+    <h3 style="color:var(--c-escalas)">${s.title} <span style="font-size:12px;color:var(--ink-soft);font-weight:400">(máx. ${s.max} pts)</span></h3>
+    ${s.items.map((it,i)=>`
+      <div class="scale-item">
+        <div class="q">${it.q}</div>
+        <div class="opt-row">
+          ${it.opts.map(([label,pts])=>`
+            <label class="opt"><input type="radio" name="${key}-${i}" onchange="markOptSelected(this); setScaleAnswer('${key}',${i},${pts},${s.items.length},${JSON.stringify(s.max)})">${label} <span class="mono" style="margin-left:auto">${pts} pts</span></label>
+          `).join('')}
+        </div>
+      </div>`).join('')}
+    <div id="result-${key}"></div>
+  </div>`;
+}
+function setScaleAnswer(key,i,pts,total,max){
+  if(!state.escalas[key] || !Array.isArray(state.escalas[key].answers)) state.escalas[key]={answers:new Array(total).fill(null)};
+  state.escalas[key].answers[i]=pts;
+  const answers = state.escalas[key].answers;
+  const answered = answers.filter(a=>a!=null).length;
+  const box = document.getElementById('result-'+key);
+  if(box){
+    if(answered<total){
+      box.innerHTML = `<div class="result-box"><div class="interp">Progreso: ${answered}/${total} ítems respondidos.</div></div>`;
+    } else {
+      const score = answers.reduce((a,b)=>a+b,0);
+      const scaleObj = {barthel:BARTHEL, lawtonEsc:LAWTON, tinettiEq:TINETTI_EQ, tinettiMa:TINETTI_MA, yesavage:YESAVAGE, mnaCribaje:MNA_CRIBAJE, mnaEval:MNA_EVAL}[key];
+      const interp = scaleObj.interpret(score);
+      state.escalas[key].score = score;
+      state.escalas[key].interpretacion = interp.t;
+      box.innerHTML = `<div class="result-box"><div class="score">${score} / ${max}</div><div class="interp"><span class="badge ${interp.c}">${interp.t}</span></div></div>`;
+    }
+  }
+  if(key==='tinettiEq' || key==='tinettiMa') updateTinettiTotal();
+  if(key==='mnaCribaje' || key==='mnaEval') updateMnaTotal();
+}
+function rehydrateGenericScale(key, s, maxOverride){
+  const ans = state.escalas[key]?.answers;
+  const max = maxOverride || s.max;
+  if(ans){
+    s.items.forEach((it,i)=>{
+      if(ans[i]==null) return;
+      const radios = document.getElementsByName(`${key}-${i}`);
+      const oi = it.opts.findIndex(o=>o[1]===ans[i]);
+      if(oi>-1 && radios[oi]){ radios[oi].checked=true; radios[oi].closest('.opt').classList.add('opt-selected'); }
+    });
+  }
+  const box = document.getElementById('result-'+key);
+  if(!box || !ans) return;
+  const answered = ans.filter(a=>a!=null).length;
+  if(answered<s.items.length){
+    box.innerHTML = `<div class="result-box"><div class="interp">Progreso: ${answered}/${s.items.length} ítems respondidos.</div></div>`;
+  } else {
+    const score = state.escalas[key].score;
+    const interp = s.interpret(score);
+    box.innerHTML = `<div class="result-box"><div class="score">${score} / ${max}</div><div class="interp"><span class="badge ${interp.c}">${interp.t}</span></div></div>`;
+  }
+}
+function updateTinettiTotal(){
+  const eq = state.escalas.tinettiEq?.score, ma = state.escalas.tinettiMa?.score;
+  const box = document.getElementById('result-tinettiTotal');
+  if(!box) return;
+  if(eq==null || ma==null){ box.innerHTML = `<div class="result-box"><div class="interp">Completa las secciones de Equilibrio (/16) y Marcha (/12) para obtener el total.</div></div>`; return; }
+  const total = eq+ma;
+  const interp = interpretTinettiTotal(total);
+  state.escalas.tinettiTotal = total; state.escalas.tinettiInterp = interp.t;
+  box.innerHTML = `<div class="result-box">
+    <div class="score">${total} / 28</div>
+    <div class="interp">Equilibrio ${eq}/16 + Marcha ${ma}/12 = <b>${total}/28</b> · <span class="badge ${interp.c}">${interp.t}</span></div>
+    <div class="formula">A mayor puntuación, menor riesgo de caídas. &gt;24: riesgo bajo · 19–24: riesgo de caídas · &lt;19: riesgo alto de caídas.</div>
+  </div>`;
+}
+function renderMnaCribaje(){
+  const s = MNA_CRIBAJE;
+  const rows = s.items.map((it,i)=>{
+    if(i===5){
+      return `<div class="scale-item"><div class="q">${it.q}</div><div id="mnaImcAuto" class="result-box" style="margin-top:0"></div></div>`;
+    }
+    return `<div class="scale-item"><div class="q">${it.q}</div><div class="opt-row">
+      ${it.opts.map(([label,pts])=>`<label class="opt"><input type="radio" name="mnaCribaje-${i}" onchange="markOptSelected(this); setScaleAnswer('mnaCribaje',${i},${pts},6,14)">${label} <span class="mono" style="margin-left:auto">${pts} pts</span></label>`).join('')}
+    </div></div>`;
+  }).join('');
+  return `<div class="card"><h3 style="color:var(--c-escalas)">${s.title} <span style="font-size:12px;color:var(--ink-soft);font-weight:400">(máx. 14 pts)</span></h3>${rows}<div id="result-mnaCribaje"></div></div>`;
+}
+function updateMnaImcAuto(){
+  const box = document.getElementById('mnaImcAuto');
+  if(!box) return;
+  const imc = calcIMC();
+  if(!imc){ box.innerHTML = '<div class="interp">Ingresa peso y talla del paciente (Módulo 01) para calcular el IMC automáticamente.</div>'; return; }
+  let pts;
+  if(imc<19) pts=0; else if(imc<21) pts=1; else if(imc<23) pts=2; else pts=3;
+  box.innerHTML = `<div class="interp">IMC calculado automáticamente: <b>${imc.toFixed(1)}</b> → <span class="mono">${pts} pts</span></div>`;
+  setScaleAnswer('mnaCribaje',5,pts,6,14);
+}
+function rehydrateMnaCribaje(){
+  const ans = state.escalas.mnaCribaje?.answers;
+  MNA_CRIBAJE.items.forEach((it,i)=>{
+    if(i===5 || !ans || ans[i]==null) return;
+    const radios = document.getElementsByName(`mnaCribaje-${i}`);
+    const oi = it.opts.findIndex(o=>o[1]===ans[i]);
+    if(oi>-1 && radios[oi]){ radios[oi].checked=true; radios[oi].closest('.opt').classList.add('opt-selected'); }
+  });
+  updateMnaImcAuto();
+  const box = document.getElementById('result-mnaCribaje');
+  if(!box || !ans) return;
+  const answered = ans.filter(a=>a!=null).length;
+  if(answered<6){ box.innerHTML = `<div class="result-box"><div class="interp">Progreso: ${answered}/6 ítems respondidos.</div></div>`; }
+  else { const score=state.escalas.mnaCribaje.score; const interp=MNA_CRIBAJE.interpret(score); box.innerHTML=`<div class="result-box"><div class="score">${score} / 14</div><div class="interp"><span class="badge ${interp.c}">${interp.t}</span></div></div>`; }
+}
+function updateMnaTotal(){
+  const cr = state.escalas.mnaCribaje?.score, ev = state.escalas.mnaEval?.score;
+  const box = document.getElementById('result-mnaTotal');
+  if(!box) return;
+  if(cr==null){ box.innerHTML = `<div class="result-box"><div class="interp">Completa el Cribaje (/14) — si es necesario, también la Evaluación (/16) para el puntaje global.</div></div>`; return; }
+  const crInterp = MNA_CRIBAJE.interpret(cr);
+  let html = `<div class="result-box"><div class="score">Cribaje: ${cr} / 14</div><div class="interp"><span class="badge ${crInterp.c}">${crInterp.t}</span></div>`;
+  state.escalas.mna = {cribaje:cr, interpretacionCribaje:crInterp.t};
+  if(ev!=null){
+    const total = cr+ev;
+    const gi = interpretMnaGlobal(total);
+    state.escalas.mna.evaluacion = ev; state.escalas.mna.total = total; state.escalas.mna.interpretacion = gi.t;
+    html += `<div class="interp" style="margin-top:10px">Global (Cribaje + Evaluación): <b>${total} / 30</b> · <span class="badge ${gi.c}">${gi.t}</span></div>
+    <div class="formula">24–30: normal · 17–23.5: riesgo de malnutrición · &lt;17: malnutrición.</div>`;
+  }
+  html += '</div>';
+  box.innerHTML = html;
+}
+function renderTUG(){
+  return `<div class="card">
+    <h3 style="color:var(--c-escalas)">Timed Up and Go (TUG)</h3>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px">Tiempo (segundos) que tarda el paciente en levantarse de una silla, caminar 3 metros, girar, regresar y sentarse.</p>
+    <div class="field" style="max-width:220px"><label>Tiempo (segundos)</label><input id="tugInput" type="number" step="0.1" oninput="calcTUG(this.value)"></div>
+    <div id="result-tug"></div>
+  </div>`;
+}
+function rehydrateTug(){
+  const d = state.escalas.tug;
+  const input = document.getElementById('tugInput');
+  if(d && input){ input.value = d.score; calcTUG(d.score); }
+}
+function calcTUG(v){
+  const t = parseFloat(v);
+  const box = document.getElementById('result-tug');
+  if(!t){box.innerHTML='';return;}
+  let interp;
+  if(t<10) interp={t:'Bajo riesgo de caídas', c:'ok'};
+  else if(t<=20) interp={t:'Fragilidad — riesgo de caídas', c:'warn'};
+  else interp={t:'Elevado riesgo de caídas y discapacidad', c:'danger'};
+  state.escalas.tug = {score:t, interpretacion:interp.t};
+  box.innerHTML = `<div class="result-box">
+    <div class="score">${t.toFixed(1)} s</div>
+    <div class="interp"><span class="badge ${interp.c}">${interp.t}</span></div>
+    <div class="formula">&lt;10s: bajo riesgo de caídas · 10–20s: fragilidad / riesgo de caídas · &gt;20s: riesgo elevado de caídas y discapacidad.</div>
+  </div>`;
+}
+function renderWomac(){
+  return `<div class="card">
+    <h3 style="color:var(--c-escalas)">Cuestionario WOMAC <span style="font-size:12px;color:var(--ink-soft);font-weight:400">(máx. 96 pts)</span></h3>
+    <h4 style="color:var(--c-escalas)">Apartado A — ¿Cuánto dolor tiene?</h4>
+    ${WOMAC.dolor.map((l,i)=>womacRow('womacA',i,l)).join('')}
+    <h4 style="color:var(--c-escalas)">Apartado B — ¿Cuánta rigidez nota?</h4>
+    ${WOMAC.rigidez.map((l,i)=>womacRow('womacB',i,l)).join('')}
+    <h4 style="color:var(--c-escalas)">Apartado C — ¿Qué grado de dificultad tiene al…?</h4>
+    ${WOMAC.funcion.map((l,i)=>womacRow('womacC',i,l)).join('')}
+    <div id="result-womac"></div>
+  </div>`;
+}
+function womacRow(prefix,i,label){
+  return `<div class="scale-item"><div class="q">${label}</div><div class="opt-row">
+    ${LIKERT5.map(([l,p])=>`<label class="opt"><input type="radio" name="${prefix}-${i}" onchange="markOptSelected(this); setWomacAnswer('${prefix}',${i},${p})">${l} <span class="mono" style="margin-left:auto">${p}</span></label>`).join('')}
+  </div></div>`;
+}
+const womacAnswers = {womacA:new Array(5).fill(null), womacB:new Array(2).fill(null), womacC:new Array(17).fill(null)};
+function setWomacAnswer(prefix,i,p){
+  womacAnswers[prefix][i]=p;
+  updateWomacResult();
+}
+function updateWomacResult(){
+  const allAnswered = Object.values(womacAnswers).every(arr=>arr.every(v=>v!=null));
+  const box = document.getElementById('result-womac');
+  if(!box) return;
+  if(!allAnswered){
+    const done = Object.values(womacAnswers).flat().filter(v=>v!=null).length;
+    box.innerHTML = `<div class="result-box"><div class="interp">Progreso: ${done}/24 ítems respondidos.</div></div>`;
+    return;
+  }
+  const dolor = womacAnswers.womacA.reduce((a,b)=>a+b,0);
+  const rigidez = womacAnswers.womacB.reduce((a,b)=>a+b,0);
+  const funcion = womacAnswers.womacC.reduce((a,b)=>a+b,0);
+  const total = dolor+rigidez+funcion;
+  const pct = (total/96)*100;
+  const interp = WOMAC.interpret(pct);
+  state.escalas.womac = {score:total, dolor, rigidez, funcion, interpretacion:interp.t, cls:interp.c};
+  box.innerHTML = `<div class="result-box">
+    <table class="calc-table">
+      <tr><td>Dolor</td><td class="tag-total">${dolor} / 20</td></tr>
+      <tr><td>Rigidez</td><td class="tag-total">${rigidez} / 8</td></tr>
+      <tr><td>Función</td><td class="tag-total">${funcion} / 68</td></tr>
+    </table>
+    <div class="score">${total} / 96</div>
+    <div class="interp"><span class="badge ${interp.c}">${interp.t}</span></div>
+  </div>`;
+}
+function rehydrateWomac(){
+  ['womacA','womacB','womacC'].forEach(prefix=>{
+    womacAnswers[prefix].forEach((val,i)=>{
+      if(val==null) return;
+      const radios = document.getElementsByName(`${prefix}-${i}`);
+      const oi = LIKERT5.findIndex(o=>o[1]===val);
+      if(oi>-1 && radios[oi]){ radios[oi].checked=true; radios[oi].closest('.opt').classList.add('opt-selected'); }
+    });
+  });
+  updateWomacResult();
+}
+function renderMmse(){
+  return `<div class="card">
+    <h3 style="color:var(--c-escalas)">Mini-Mental State Examination (MMSE)</h3>
+    ${MMSE.groups.map((g,gi)=>`
+      <div class="scale-item">
+        <div class="q">${g.name} <span class="mono">(máx. ${g.max})</span></div>
+        <div class="grid">
+        ${g.items.map((it,ii)=>`
+          <div class="field"><label>${it}</label>
+            <select id="mmse_${gi}_${ii}" onchange="setMmseItem(${gi},${ii},this.value)">
+              <option value="">—</option><option value="0">0 (incorrecto)</option><option value="1">1 (correcto)</option>
+            </select>
+          </div>`).join('')}
+        </div>
+      </div>`).join('')}
+    <div id="result-mmse"></div>
+  </div>`;
+}
+const mmseAnswers = MMSE.groups.map(g=>new Array(g.items.length).fill(null));
+function setMmseItem(gi,ii,val){
+  mmseAnswers[gi][ii] = val===''?null:parseFloat(val);
+  updateMmseResult();
+}
+function updateMmseResult(){
+  const flat = mmseAnswers.flat();
+  const answered = flat.filter(v=>v!=null).length;
+  const total = flat.length;
+  const box = document.getElementById('result-mmse');
+  if(!box) return;
+  if(answered<total){
+    box.innerHTML = `<div class="result-box"><div class="interp">Progreso: ${answered}/${total} ítems respondidos.</div></div>`;
+    return;
+  }
+  const score = flat.reduce((a,b)=>a+b,0);
+  const interp = MMSE.interpret(score);
+  state.escalas.mmse = {score, interpretacion:interp.t};
+  box.innerHTML = `<div class="result-box">
+    <div class="score">${score} / 30</div>
+    <div class="interp"><span class="badge ${interp.c}">${interp.t}</span></div>
+    <div class="formula">27–30: normal · 24–26: sospecha patológica · 12–23: deterioro · 9–11: demencia.</div>
+  </div>`;
+}
+function rehydrateMmse(){
+  MMSE.groups.forEach((g,gi)=>{
+    g.items.forEach((it,ii)=>{
+      const val = mmseAnswers[gi][ii];
+      const elx = document.getElementById(`mmse_${gi}_${ii}`);
+      if(elx && val!=null) elx.value = String(val);
+    });
+  });
+  updateMmseResult();
+}
+
+/* =========================================================
+   3. NUTRICIÓN — comidas ecuatorianas / Guayaquil
+========================================================= */
+const COMIDAS_EC = {
+  'Desayuno':[['Bolón de verde con queso',280],['Tigrillo',350],['Encebollado de pescado',300],['Batido de frutas con leche',180],['Pan con café con leche',250],['Empanada de verde con queso',220],['Avena con leche',180],['Huevos revueltos con tostada',220],['Bolón de verde con chicharrón',380],['Corviche',260]],
+  'Media mañana':[['Fruta picada (guineo, papaya, sandía)',80],['Yogur con granola',150],['Colada de avena',140],['Jugo natural sin azúcar',110],['Galletas integrales (3 unid.)',120]],
+  'Almuerzo':[['Arroz con menestra y carne asada',650],['Seco de pollo con arroz',600],['Ceviche de camarón con chifles',450],['Caldo de bola',400],['Arroz con pescado frito y ensalada',550],['Sancocho de bagre o verde',500],['Arroz con pollo y patacones',620],['Guatita con arroz',580],['Arroz con menestra y pescado',560],['Cazuela de mariscos',480],['Arroz con carne en salsa y ensalada',560]],
+  'Media tarde':[['Café con pan',180],['Empanada de morocho',200],['Chifles con queso',200],['Colada morada',210],['Fruta con yogur',150]],
+  'Merienda / Cena':[['Sopa de verduras',200],['Arroz con menestra ligera',400],['Tortilla de verde con huevo',350],['Sánduche de pollo',350],['Caldo de gallina criolla',320],['Bolón pequeño con café',280],['Ensalada con atún',250]],
+};
+function renderNutricion(){
+  return `
+  <div class="section-head" style="--accent:var(--c-nutricion)">
+    <div class="eyebrow">Módulo 03</div>
+    <h2>Cálculo Nutricional Automatizado</h2>
+    <p>IMC (automático), proteína diaria y requerimiento calórico, con registro de ingesta por distribución de comidas del día — opciones típicas de Ecuador / Guayaquil.</p>
+  </div>
+  <div class="card">
+    <h3 style="color:var(--c-nutricion)">Datos base</h3>
+    <div class="grid">
+      <div class="field"><label>Peso (kg)</label><input id="f_peso_nutricion" type="number" value="${state.clinica.peso||''}" oninput="updatePeso(this.value)"></div>
+      <div class="field"><label>Talla (cm)</label><input id="f_talla_nutricion" type="number" value="${state.clinica.talla||''}" oninput="updateTalla(this.value)"></div>
+      <div class="field"><label>Nivel de actividad</label>
+        <select id="f_nivelActividad" onchange="state.nutricion.nivel=this.value; calcNutricion()">
+          <option value="">Seleccionar</option>
+          <option value="sedentario">Sedentario / postrado (20–25 kcal/kg)</option>
+          <option value="ligera">Actividad ligera (25–30 kcal/kg)</option>
+          <option value="moderada">Actividad moderada (30–35 kcal/kg)</option>
+        </select>
+      </div>
+    </div>
+    <div id="nutricionResult"></div>
+  </div>
+  <div class="card">
+    <h3 style="color:var(--c-nutricion)">Distribución de comidas del día</h3>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px">Selecciona por cada comida las opciones consumidas (gastronomía ecuatoriana / Guayaquil) para sumar automáticamente la ingesta calórica.</p>
+    ${Object.keys(COMIDAS_EC).map(comida=>`
+      <div style="margin-bottom:16px">
+        <div class="goni-region-title" style="color:var(--c-nutricion)">${comida}</div>
+        <div class="grid">
+          <div class="field"><label>Opción</label>
+            <select id="sel-${slug(comida)}">
+              ${COMIDAS_EC[comida].map((a,i)=>`<option value="${i}">${a[0]} — ${a[1]} kcal</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>Porciones</label><input type="number" id="por-${slug(comida)}" value="1" min="0.5" step="0.5"></div>
+          <div class="field"><label>&nbsp;</label><button class="btn small" style="background:var(--c-nutricion);border-color:var(--c-nutricion)" onclick="addComida('${comida}')">+ Agregar</button></div>
+        </div>
+      </div>`).join('')}
+    <table class="calc-table"><thead><tr><th>Comida</th><th>Opción</th><th>Porciones</th><th>kcal</th><th></th></tr></thead><tbody id="comidaTable"></tbody></table>
+    <div class="result-box" style="margin-top:12px">
+      <div class="score" id="kcalConsumidas">0 kcal</div>
+      <div class="interp">Ingesta calórica total registrada (día)</div>
+    </div>
+  </div>
+  ${scienceNote('nutricion')}
+  ${saveBtn('nutricion','Cálculo Nutricional Automatizado')}
+  `;
+}
+function calcNutricion(){
+  const box = document.getElementById('nutricionResult');
+  if(!box) return;
+  const peso = parseFloat(state.clinica.peso);
+  const talla = parseFloat(state.clinica.talla);
+  const nivel = state.nutricion.nivel;
+  if(!peso){ box.innerHTML=''; return; }
+  const imc = calcIMC();
+  const proteina = 1.2*peso;
+  const rangos = {sedentario:[20,25], ligera:[25,30], moderada:[30,35]};
+  let calRango=null, calMid=null;
+  if(nivel && rangos[nivel]){ calRango=rangos[nivel]; calMid=((calRango[0]+calRango[1])/2)*peso; state.nutricion.requerimientoCalorico=calMid; }
+  state.nutricion.imc=imc; state.nutricion.proteina=proteina;
+
+  let riesgo='No determinado: complete la MNA en Escalas y Test Geriátricos.';
+  let riesgoCls='warn';
+  if(state.escalas.mna?.interpretacion){ riesgo=state.escalas.mna.interpretacion; riesgoCls=state.escalas.mna.total>=24?'ok':state.escalas.mna.total>=17?'warn':'danger'; }
+  else if(state.escalas.mnaCribaje?.interpretacion){ riesgo=state.escalas.mnaCribaje.interpretacion; riesgoCls=state.escalas.mnaCribaje.score>=12?'ok':state.escalas.mnaCribaje.score>=8?'warn':'danger'; }
+
+  // No se presenta una masa muscular en kg si faltan variables antropométricas/BIA.
+  // Se calcula una proxy antropométrica simple solo con circunferencia de pantorrilla registrada.
+  const cp=parseFloat(state.tono.pantorrilla);
+  let masaProxy='No estimable con los datos actuales';
+  if(cp>0) masaProxy=`Proxy antropométrica: CP ${cp.toFixed(1)} cm (no equivale a masa muscular en kg)`;
+
+  let clinica='Registrar peso/talla y completar MNA para interpretar el riesgo nutricional.';
+  if(imc){
+    if(imc<18.5) clinica='Bajo peso: puede asociarse a menor reserva funcional; valorar fuerza, ingesta y riesgo de sarcopenia.';
+    else if(imc<25) clinica='IMC dentro del rango general de referencia; interpretar junto con función, composición corporal e ingesta.';
+    else if(imc<30) clinica='Sobrepeso: valorar movilidad, tolerancia al ejercicio y distribución de carga según objetivos funcionales.';
+    else clinica='Obesidad: considerar impacto sobre movilidad, tolerancia al ejercicio y carga articular; individualizar intervención.';
+  }
+
+  const imcI = imc ? imcInterp(imc) : null;
+  box.innerHTML = `<div class="result-box" style="--accent:var(--c-nutricion)">
+    <table class="calc-table">
+      <tr><td>IMC (automático)</td><td class="tag-total">${imc?imc.toFixed(1):'—'} ${imcI?`<span class="badge ${imcI.c}">${imcI.t}</span>`:''}</td></tr>
+      <tr><td>Proteína diaria (1,2 g × peso)</td><td class="tag-total">${proteina.toFixed(1)} g/día</td></tr>
+      <tr><td>Requerimiento calórico</td><td class="tag-total">${calRango?`${(calRango[0]*peso).toFixed(0)}–${(calRango[1]*peso).toFixed(0)} kcal/día (≈ ${calMid.toFixed(0)})`:'seleccione nivel de actividad'}</td></tr>
+      <tr><td>Riesgo nutricional (MNA)</td><td><span class="badge ${riesgoCls}">${riesgo}</span></td></tr>
+      <tr><td>Masa muscular estimada</td><td>${masaProxy}</td></tr>
+    </table>
+    <div class="interp"><b>Interpretación clínica fisioterapéutica:</b> ${clinica}</div>
+    <div class="formula">IMC = peso/talla². Proteína = 1,2 g × peso. Requerimiento = rango de kcal/kg × peso. La masa muscular en kg requiere una ecuación validada y sus variables correspondientes; por seguridad, la app no inventa un valor cuando no dispone de ellas.</div>
+  </div>`;
+  calcBalanceEnergetico();
+}
+function addComida(comida){
+  const key = slug(comida);
+  const idx = parseInt(document.getElementById('sel-'+key).value);
+  const porciones = parseFloat(document.getElementById('por-'+key).value)||1;
+  const [nombre,kcalBase] = COMIDAS_EC[comida][idx];
+  state.nutricion.consumo.push({comida,nombre,porciones,kcal:kcalBase*porciones});
+  renderComidaTable();
+}
+function removeComida(i){ state.nutricion.consumo.splice(i,1); renderComidaTable(); }
+function renderComidaTable(){
+  const tbody = document.getElementById('comidaTable');
+  if(!tbody) return;
+  tbody.innerHTML = state.nutricion.consumo.map((a,i)=>`
+    <tr><td>${a.comida}</td><td>${a.nombre}</td><td>${a.porciones}</td><td class="mono">${a.kcal.toFixed(0)}</td>
+    <td><span class="small-btn" onclick="removeComida(${i})">quitar</span></td></tr>`).join('');
+  const total = state.nutricion.consumo.reduce((a,b)=>a+b.kcal,0);
+  state.nutricion.kcalConsumidas = total;
+  document.getElementById('kcalConsumidas').textContent = total.toFixed(0)+' kcal';
+  calcBalanceEnergetico();
+}
+
+/* =========================================================
+   4. METABOLISMO BASAL
+========================================================= */
+function renderMetabolismo(){
+  return `
+  <div class="section-head" style="--accent:var(--c-metabolismo)">
+    <div class="eyebrow">Módulo 04</div>
+    <h2>Metabolismo Basal y Gasto Energético</h2>
+    <p>Mifflin-St Jeor según sexo, y gasto energético total según nivel de actividad. Usa el peso, talla y edad ya registrados.</p>
+  </div>
+  <div class="card">
+    <div class="grid">
+      ${renderSexoPills()}
+      <div class="field"><label>Edad</label><input id="f_edad_metabolismo" type="number" value="${state.paciente.edad||''}" oninput="updateEdad(this.value)"></div>
+      <div class="field"><label>Peso (kg)</label><input id="f_peso_metabolismo" type="number" value="${state.clinica.peso||''}" oninput="updatePeso(this.value)"></div>
+      <div class="field"><label>Talla (cm)</label><input id="f_talla_metabolismo" type="number" value="${state.clinica.talla||''}" oninput="updateTalla(this.value)"></div>
+      <div class="field"><label>Factor de actividad</label>
+        <select id="f_factorActividad" onchange="state.metabolismo.factor=this.value; calcMetabolismo()">
+          <option value="">Seleccionar</option>
+          <option value="1.2">Sedentario (1.2)</option><option value="1.375">Ligero (1.375)</option>
+          <option value="1.55">Moderado (1.55)</option><option value="1.725">Intenso (1.725)</option>
+        </select>
+      </div>
+    </div>
+    <div id="metabolismoResult"></div>
+  </div>
+  ${scienceNote('metabolismo')}
+  ${saveBtn('metabolismo','Metabolismo Basal y Gasto Energético')}
+  `;
+}
+function calcMetabolismo(){
+  const box = document.getElementById('metabolismoResult');
+  if(!box) return;
+  const sexo = state.paciente.sexo;
+  const edad = parseFloat(state.paciente.edad), peso = parseFloat(state.clinica.peso), talla = parseFloat(state.clinica.talla);
+  const factor = parseFloat(state.metabolismo.factor);
+  if(!sexo||!edad||!peso||!talla){ box.innerHTML=''; return; }
+  let mb = sexo==='M' ? (10*peso)+(6.25*talla)-(5*edad)+5 : (10*peso)+(6.25*talla)-(5*edad)-161;
+  state.metabolismo.mb = mb;
+  let get = factor ? mb*factor : null;
+  state.metabolismo.get = get;
+  calcBalanceEnergetico();
+  box.innerHTML = `<div class="result-box" style="--accent:var(--c-metabolismo)">
+    <table class="calc-table">
+      <tr><td>Metabolismo basal (Mifflin-St Jeor)</td><td class="tag-total">${mb.toFixed(0)} kcal/día</td></tr>
+      <tr><td>Gasto energético total (GET)</td><td class="tag-total">${get?get.toFixed(0)+' kcal/día':'seleccione factor de actividad'}</td></tr>
+    </table>
+    <div class="formula">Hombre: MB=(10×peso)+(6.25×talla)−(5×edad)+5. Mujer: MB=(10×peso)+(6.25×talla)−(5×edad)−161. GET = MB × factor de actividad.</div>
+  </div>`;
+}
+
+/* =========================================================
+   5. HIDRATACIÓN
+========================================================= */
+const BEBIDAS = [
+  ['Agua (1 vaso, 200ml)',200],['Agua (1 botella, 500ml)',500],['Jugo natural (1 vaso, 200ml)',200],
+  ['Infusión / té (1 taza, 200ml)',200],['Caldo/sopa (1 plato, 250ml)',250],['Leche (1 vaso, 200ml)',200],
+  ['Gelatina (1 porción, equiv. 100ml)',100],['Yogur bebible (1 unidad, 200ml)',200]
+];
+function renderHidratacion(){
+  return `
+  <div class="section-head" style="--accent:var(--c-hidratacion)">
+    <div class="eyebrow">Módulo 05</div>
+    <h2>Hidratación y Balance Hídrico</h2>
+    <p>Requerimiento hídrico diario según peso (ya registrado), comparado con el consumo real registrado.</p>
+  </div>
+  <div class="card">
+    <div class="field" style="max-width:220px"><label>Peso (kg)</label><input id="f_peso_hidratacion" type="number" value="${state.clinica.peso||''}" oninput="updatePeso(this.value)"></div>
+    <div id="requerimientoHidrico"></div>
+  </div>
+  <div class="card">
+    <h3 style="color:var(--c-hidratacion)">Registro de consumo de líquidos del día</h3>
+    <div class="grid">
+      <div class="field"><label>Bebida</label><select id="bebidaSelect">${BEBIDAS.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join('')}</select></div>
+      <div class="field"><label>Cantidad (porciones)</label><input type="number" id="bebidaPorciones" value="1" min="0.5" step="0.5"></div>
+      <div class="field"><label>&nbsp;</label><button class="btn small" style="background:var(--c-hidratacion);border-color:var(--c-hidratacion)" onclick="addBebida()">+ Agregar</button></div>
+    </div>
+    <table class="calc-table" style="margin-top:12px"><thead><tr><th>Bebida</th><th>Porciones</th><th>ml</th><th></th></tr></thead><tbody id="bebidaTable"></tbody></table>
+    <div id="balanceHidrico"></div>
+  </div>
+  ${scienceNote('hidratacion')}
+  ${saveBtn('hidratacion','Hidratación y Balance Hídrico')}
+  `;
+}
+function calcHidratacion(){
+  const peso = parseFloat(state.clinica.peso);
+  const box = document.getElementById('requerimientoHidrico');
+  if(!box) return;
+  if(!peso){ box.innerHTML=''; return; }
+  const req = 30*peso;
+  state.hidratacion.requerimiento = req;
+  box.innerHTML = `<div class="result-box" style="--accent:var(--c-hidratacion)"><div class="score">${req.toFixed(0)} ml/día</div>
+  <div class="interp">Requerimiento hídrico diario estimado</div>
+  <div class="formula">Agua diaria = 30 ml × peso (kg).</div></div>`;
+  renderBalanceHidrico();
+}
+function addBebida(){
+  const idx = parseInt(document.getElementById('bebidaSelect').value);
+  const porciones = parseFloat(document.getElementById('bebidaPorciones').value)||1;
+  const [nombre,mlBase] = BEBIDAS[idx];
+  state.hidratacion.consumoLiquidos.push({nombre,porciones,ml:mlBase*porciones});
+  renderBebidaTable();
+}
+function removeBebida(i){ state.hidratacion.consumoLiquidos.splice(i,1); renderBebidaTable(); }
+function renderBebidaTable(){
+  const tbody = document.getElementById('bebidaTable');
+  if(!tbody) return;
+  tbody.innerHTML = state.hidratacion.consumoLiquidos.map((b,i)=>`
+    <tr><td>${b.nombre.split(' (')[0]}</td><td>${b.porciones}</td><td class="mono">${b.ml.toFixed(0)}</td>
+    <td><span class="small-btn" onclick="removeBebida(${i})">quitar</span></td></tr>`).join('');
+  renderBalanceHidrico();
+}
+function renderBalanceHidrico(){
+  const box = document.getElementById('balanceHidrico');
+  if(!box) return;
+  const consumo = state.hidratacion.consumoLiquidos.reduce((a,b)=>a+b.ml,0);
+  state.hidratacion.consumoTotal = consumo;
+  const req = state.hidratacion.requerimiento;
+  if(!req){ box.innerHTML = `<div class="result-box"><div class="interp">Ingresa el peso para calcular el requerimiento y comparar el balance.</div></div>`; return; }
+  const balance = consumo - req;
+  let interp,cls;
+  if(Math.abs(balance) <= req*0.1){ interp='Balance hídrico adecuado.'; cls='ok'; }
+  else if(balance<0){ interp='Consumo por debajo del requerimiento — riesgo de deshidratación.'; cls='warn'; }
+  else { interp='Consumo por encima del requerimiento estimado.'; cls='ok'; }
+  box.innerHTML = `<div class="result-box">
+    <table class="calc-table">
+      <tr><td>Requerimiento diario</td><td class="tag-total">${req.toFixed(0)} ml</td></tr>
+      <tr><td>Consumo registrado</td><td class="tag-total">${consumo.toFixed(0)} ml</td></tr>
+      <tr><td>Balance hídrico</td><td class="tag-total">${balance>=0?'+':''}${balance.toFixed(0)} ml</td></tr>
+    </table>
+    <div class="interp"><span class="badge ${cls}">${interp}</span></div>
+  </div>`;
+}
+
+/* =========================================================
+   6. METs
+========================================================= */
+const ACTIVIDADES = [
+  ['Caminar lento (3 km/h)',2.5],['Caminar rápido (5.5 km/h)',4.3],['Caminar con bastón/andador',2.0],
+  ['Ejercicios de equilibrio',2.5],['Ejercicios de fortalecimiento (banda elástica)',3.5],
+  ['Bicicleta estática suave',3.5],['Natación suave',4.0],['Tareas domésticas ligeras',2.5],
+  ['Jardinería ligera',3.0],['Subir escaleras',4.0],['Yoga / estiramientos',2.3],['Baile suave',3.0],
+  ['Estar sentado (reposo)',1.0],['Estar de pie sin desplazarse',1.8]
+];
+function renderMets(){
+  return `
+  <div class="section-head" style="--accent:var(--c-mets)">
+    <div class="eyebrow">Módulo 06</div>
+    <h2>Sistema Energético y METs</h2>
+    <p>Registra actividad física, calcula MET-minutos e integra automáticamente el consumo calórico y el balance energético en la misma sección.</p>
+  </div>
+  <div class="card">
+    <div class="grid">
+      <div class="field"><label>Actividad</label><select id="metActividadSelect">${ACTIVIDADES.map((a,i)=>`<option value="${i}">${a[0]} — ${a[1]} MET</option>`).join('')}</select></div>
+      <div class="field"><label>Minutos/día</label><input type="number" id="metMinutos" value="30" min="1"></div>
+      <div class="field"><label>Días/semana</label><input type="number" id="metDias" value="3" min="1" max="7"></div>
+      <div class="field"><label>&nbsp;</label><button class="btn small" style="background:var(--c-mets);border-color:var(--c-mets)" onclick="addActividad()">+ Agregar</button></div>
+    </div>
+    <table class="calc-table" style="margin-top:12px"><thead><tr><th>Actividad</th><th>MET</th><th>min/día</th><th>días/sem</th><th>MET-min/sem</th><th></th></tr></thead><tbody id="metActividadTable"></tbody></table>
+    <div id="metsResult"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--c-balance)">Consumo Calórico y Balance Energético</h3>
+    <p style="font-size:12.5px;color:var(--ink-soft)">El consumo diario registrado en <b>Cálculo Nutricional Automatizado</b> se compara automáticamente con el gasto energético total (GET).</p>
+    <div id="balanceResult"></div>
+  </div>
+  ${scienceNote('mets')}
+  ${saveBtn('mets','Sistema Energético y METs')}
+  `;
+}
+function addActividad(){
+  const idx = parseInt(document.getElementById('metActividadSelect').value);
+  const minutos = parseFloat(document.getElementById('metMinutos').value)||0;
+  const dias = parseFloat(document.getElementById('metDias').value)||0;
+  const [nombre,met] = ACTIVIDADES[idx];
+  const metMinSem = met*minutos*dias;
+  state.mets.actividades.push({nombre,met,minutos,dias,metMinSem});
+  renderMetsTable();
+}
+function removeActividad(i){ state.mets.actividades.splice(i,1); renderMetsTable(); }
+function renderMetsTable(){
+  const tbody = document.getElementById('metActividadTable');
+  if(!tbody) return;
+  tbody.innerHTML = state.mets.actividades.map((a,i)=>`
+    <tr><td>${a.nombre}</td><td class="mono">${a.met}</td><td class="mono">${a.minutos}</td><td class="mono">${a.dias}</td>
+    <td class="mono">${a.metMinSem.toFixed(0)}</td><td><span class="small-btn" onclick="removeActividad(${i})">quitar</span></td></tr>`).join('');
+  const total = state.mets.actividades.reduce((a,b)=>a+b.metMinSem,0);
+  state.mets.totalSemanal = total;
+  let interp,cls;
+  if(total>=600){ interp='Cumple la meta semanal de actividad física recomendada.'; cls='ok'; }
+  else if(total>0){ interp='Por debajo de la meta semanal recomendada (600–1200 MET-min).'; cls='warn'; }
+  else { interp='Sin actividad física registrada.'; cls='danger'; }
+  document.getElementById('metsResult').innerHTML = `<div class="result-box">
+    <div class="score">${total.toFixed(0)} MET-min/semana</div>
+    <div class="interp"><span class="badge ${cls}">${interp}</span></div>
+    <div class="formula">MET-min/día = MET × minutos/día. MET-min/semana = MET-min/día × días/semana. Meta de referencia del formulario: 600–1.200 MET-min/semana.</div>
+  </div>`;
+  calcBalanceEnergetico();
+}
+function calcBalanceEnergetico(){
+  const box = document.getElementById('balanceResult');
+  if(!box) return;
+  const consumo = parseFloat(state.nutricion.kcalConsumidas)||0;
+  const get = parseFloat(state.metabolismo.get)||0;
+  if(!get){
+    state.balance = {};
+    box.innerHTML = `<div class="result-box"><div class="interp">Complete <b>Metabolismo Basal y Gasto Energético</b> y registre la ingesta diaria en <b>Cálculo Nutricional Automatizado</b> para obtener el balance.</div></div>`;
+    return;
+  }
+  const pct = (consumo/get)*100;
+  const diff = consumo-get;
+  state.balance = {consumo,gasto:get,porcentaje:pct,diferencia:diff};
+  let interp,cls,recomendacion;
+  if(consumo===0){ interp='Sin consumo calórico registrado'; cls='warn'; recomendacion='Registrar la ingesta diaria antes de interpretar el balance energético.'; }
+  else if(diff<0){ interp='Déficit energético'; cls='warn'; recomendacion='Revisar ingesta, actividad y objetivo clínico; si el déficit es persistente o clínicamente relevante, considerar valoración nutricional interdisciplinaria.'; }
+  else if(diff>0){ interp='Superávit energético'; cls='warn'; recomendacion='Revisar tamaño de porciones, distribución de comidas y nivel de actividad; individualizar según objetivo y condición clínica.'; }
+  else { interp='Balance energético equilibrado'; cls='ok'; recomendacion='Mantener una ingesta y actividad acordes con el objetivo clínico y funcional.'; }
+  box.innerHTML = `<div class="result-box" style="--accent:var(--c-balance)">
+    <table class="calc-table">
+      <tr><td>Consumo calórico diario</td><td class="tag-total">${consumo.toFixed(0)} kcal</td></tr>
+      <tr><td>Gasto energético total (GET)</td><td class="tag-total">${get.toFixed(0)} kcal</td></tr>
+      <tr><td>% de consumo calórico diario</td><td class="tag-total">${pct.toFixed(1)}%</td></tr>
+      <tr><td>Balance energético (consumo − GET)</td><td class="tag-total">${diff>=0?'+':''}${diff.toFixed(0)} kcal</td></tr>
+    </table>
+    <div class="interp"><span class="badge ${cls}">${interp}</span></div>
+    <div class="interp"><b>Recomendación:</b> ${recomendacion}</div>
+    <div class="formula">% consumo = (consumo/GET) × 100. Balance = consumo − GET. La interpretación debe individualizarse según el contexto clínico; no se considera un diagnóstico por sí sola.</div>
+  </div>`;
+}
+
+/* =========================================================
+   7. DINAMOMETRÍA
+========================================================= */
+function renderDinamometria(){
+  return `
+  <div class="section-head" style="--accent:var(--c-dinamometria)">
+    <div class="eyebrow">Módulo 08</div>
+    <h2>Fuerza de agarre / Dinamometría</h2>
+    <p>Clasificación de dinapenia/sarcopenia según punto de corte por sexo (EWGSOP2).</p>
+  </div>
+  <div class="card">
+    <div class="grid">
+      ${renderSexoPills()}
+      <div class="field"><label>Edad</label><input id="f_edad_dinamometria" type="number" value="${state.paciente.edad||''}" oninput="updateEdad(this.value)"></div>
+      <div class="field"><label>Fuerza de agarre (kg) — mano dominante</label><input id="f_fuerzaDinamometria" type="number" oninput="state.dinamometria.fuerza=this.value; calcDinamometria()"></div>
+    </div>
+    <div id="dinamometriaResult"></div>
+  </div>
+  ${scienceNote('dinamometria')}
+  ${saveBtn('dinamometria','Fuerza de Agarre / Dinamometría')}
+  `;
+}
+function calcDinamometria(){
+  const box = document.getElementById('dinamometriaResult');
+  if(!box) return;
+  const sexo = state.paciente.sexo;
+  const fuerza = parseFloat(state.dinamometria.fuerza);
+  if(!sexo||!fuerza){ box.innerHTML=''; return; }
+  const corte = sexo==='M' ? 27 : 16;
+  const pct = (fuerza/corte)*100;
+  const dinapenia = fuerza < corte;
+  state.dinamometria.corte=corte; state.dinamometria.porcentaje=pct; state.dinamometria.dinapenia=dinapenia;
+  box.innerHTML = `<div class="result-box" style="--accent:var(--c-dinamometria)">
+    <table class="calc-table">
+      <tr><td>Fuerza registrada</td><td class="tag-total">${fuerza} kg</td></tr>
+      <tr><td>Punto de corte (EWGSOP2, ${sexo==='M'?'hombre':'mujer'})</td><td class="tag-total">${corte} kg</td></tr>
+      <tr><td>% respecto al punto de corte</td><td class="tag-total">${pct.toFixed(0)}%</td></tr>
+    </table>
+    <div class="interp"><span class="badge ${dinapenia?'danger':'ok'}">${dinapenia?'Dinapenia — fuerza muscular reducida':'Fuerza muscular dentro de rango normal'}</span></div>
+    <div class="formula">Corte EWGSOP2: hombre &lt;27 kg, mujer &lt;16 kg → sugiere dinapenia; correlacionar con masa muscular y desempeño físico.</div>
+  </div>`;
+}
+
+/* =========================================================
+   8. FRAGILIDAD (FRIED)
+========================================================= */
+const FRIED_CRITERIOS = [
+  {id:'peso', label:'Pérdida de peso involuntaria (≥4.5 kg o ≥5% del peso corporal en el último año)'},
+  {id:'agotamiento', label:'Agotamiento autorreferido (esfuerzo importante para actividades cotidianas)'},
+  {id:'actividad', label:'Baja actividad física (gasto energético semanal reducido)'},
+  {id:'lentitud', label:'Lentitud de la marcha (velocidad de marcha disminuida)'},
+  {id:'debilidad', label:'Debilidad muscular (fuerza de prensión disminuida)'},
+];
+function renderFragilidad(){
+  return `
+  <div class="section-head" style="--accent:var(--c-fragilidad)">
+    <div class="eyebrow">Módulo 09</div>
+    <h2>Clasificación de fragilidad (Fenotipo de Fried)</h2>
+    <p>Marca los criterios presentes en el paciente.</p>
+  </div>
+  <div class="card">
+    ${FRIED_CRITERIOS.map(c=>`
+      <label class="opt" style="padding:9px 10px" id="opt-${c.id}">
+        <input type="checkbox" id="chk-${c.id}" onchange="document.getElementById('opt-${c.id}').classList.toggle('opt-selected', this.checked); state.fragilidad.criterios['${c.id}']=this.checked; calcFragilidad()">
+        ${c.label}
+      </label>`).join('')}
+    <div id="fragilidadResult"></div>
+  </div>
+  ${scienceNote('fragilidad')}
+  ${saveBtn('fragilidad','Clasificación de Fragilidad')}
+  `;
+}
+function calcFragilidad(){
+  const box = document.getElementById('fragilidadResult');
+  if(!box) return;
+  const criterios = state.fragilidad.criterios;
+  const score = Object.values(criterios).filter(Boolean).length;
+  state.fragilidad.score = score;
+  let interp, cls, recomendacion;
+  if(score===0){ interp='Robusto'; cls='ok'; recomendacion='Mantener actividad física regular y programa preventivo de ejercicio.'; }
+  else if(score<=2){ interp='Prefrágil'; cls='warn'; recomendacion='Programa de ejercicio de fuerza y equilibrio, control nutricional, seguimiento periódico.'; }
+  else { interp='Frágil'; cls='danger'; recomendacion='Intervención multicomponente supervisada (fuerza, equilibrio, marcha), abordaje nutricional y valoración interdisciplinaria.'; }
+  state.fragilidad.interpretacion=interp; state.fragilidad.recomendacion=recomendacion;
+  box.innerHTML = `<div class="result-box">
+    <div class="score">${score} / 5 criterios</div>
+    <div class="interp"><span class="badge ${cls}">${interp}</span></div>
+    <div class="interp">Recomendación fisioterapéutica: ${recomendacion}</div>
+    <div class="formula">0 criterios = robusto · 1–2 = prefrágil · 3–5 = frágil (Fried et al.).</div>
+  </div>`;
+}
+
+/* =========================================================
+   9. DIAGNÓSTICO FISIOTERAPÉUTICO
+========================================================= */
+function renderDiagnostico(){
+  return `
+  <div class="section-head" style="--accent:var(--c-diagnostico)">
+    <div class="eyebrow">Módulo 10</div>
+    <h2>Diagnóstico fisioterapéutico</h2>
+    <p>Generado automáticamente a partir de los hallazgos registrados en los módulos anteriores.</p>
+  </div>
+  <div class="card">
+    <button class="btn" style="background:var(--c-diagnostico);border-color:var(--c-diagnostico)" onclick="generarDiagnostico()">Generar diagnóstico</button>
+    <div id="diagnosticoResult"></div>
+  </div>
+  ${scienceNote('diagnostico')}
+  ${saveBtn('diagnostico','Diagnóstico fisioterapéutico')}
+  `;
+}
+function generarDiagnostico(){
+  const deficiencias=[], limitaciones=[], restricciones=[], riesgos=[];
+  const e = state.escalas;
+  if(e.barthel?.score!=null && e.barthel.score<100) limitaciones.push('Dependencia parcial en actividades básicas de la vida diaria (Barthel: '+e.barthel.score+'/100).');
+  if(e.lawtonEsc?.score!=null && e.lawtonEsc.score<8) limitaciones.push('Dependencia en actividades instrumentales de la vida diaria (Lawton-Brody: '+e.lawtonEsc.score+'/8).');
+  if(e.tinettiTotal!=null && e.tinettiTotal<25) riesgos.push('Riesgo de caídas por alteración de equilibrio/marcha (Tinetti: '+e.tinettiTotal+'/28).');
+  if(e.tug?.score!=null && e.tug.score>=10) riesgos.push('Movilidad funcional reducida, riesgo de caídas (TUG: '+e.tug.score+' s).');
+  if(e.womac?.score!=null && e.womac.score>24) deficiencias.push('Dolor y limitación articular relevante (WOMAC: '+e.womac.score+'/96).');
+  if(e.mmse?.score!=null && e.mmse.score<27) deficiencias.push('Posible deterioro cognitivo que puede afectar la adherencia terapéutica (MMSE: '+e.mmse.score+'/30).');
+  if(e.yesavage?.score!=null && e.yesavage.score>5) riesgos.push('Sintomatología depresiva que puede impactar la participación en terapia (Yesavage: '+e.yesavage.score+'/15).');
+  if(e.mna?.total!=null && e.mna.total<24) riesgos.push('Riesgo nutricional (MNA global: '+e.mna.total+'/30).');
+  else if(e.mna?.cribaje!=null && e.mna.cribaje<12) riesgos.push('Riesgo nutricional (MNA cribaje: '+e.mna.cribaje+'/14).');
+  if(state.dinamometria.dinapenia) deficiencias.push('Debilidad muscular / dinapenia (fuerza de prensión '+state.dinamometria.fuerza+' kg).');
+  if(state.fragilidad.interpretacion && state.fragilidad.interpretacion!=='Robusto') riesgos.push('Fragilidad: '+state.fragilidad.interpretacion+'.');
+  if((state.antecedentes.riesgoCasa||[]).some(v=>v==='Alto'||v==='Moderado')) restricciones.push('Riesgo ambiental de caídas en el domicilio.');
+  restricciones.push('Posible limitación en la participación social y actividades comunitarias asociada a los hallazgos anteriores.');
+  const problemasFuncionales = [...limitaciones, ...deficiencias].slice(0,4);
+  state.diagnostico = {deficiencias,limitaciones,restricciones,riesgos,problemasFuncionales};
+  const listOrDash = arr => arr.length ? `<ul>${arr.map(i=>`<li>${i}</li>`).join('')}</ul>` : '<p style="color:var(--ink-soft);font-size:13px">Sin hallazgos relevantes registrados aún.</p>';
+  document.getElementById('diagnosticoResult').innerHTML = `<div class="result-box">
+    <h4 style="margin-top:0">Deficiencias</h4>${listOrDash(deficiencias)}
+    <h4>Limitaciones de actividad</h4>${listOrDash(limitaciones)}
+    <h4>Restricciones de participación</h4>${listOrDash(restricciones)}
+    <h4>Factores de riesgo</h4>${listOrDash(riesgos)}
+    <h4>Problemas funcionales principales</h4>${listOrDash(problemasFuncionales)}
+  </div>`;
+}
+
+/* =========================================================
+   10. INFORME FINAL + DESCARGA PDF
+========================================================= */
+function renderInformeShell(){
+  return `
+  <div class="section-head" style="--accent:var(--c-informe)">
+    <div class="eyebrow">Módulo 11</div>
+    <h2>Informe final automatizado</h2>
+    <p>Vista consolidada de todos los módulos guardados, organizada por secciones con colores diferenciados.</p>
+  </div>
+  <div class="row-actions" style="margin-bottom:16px">
+    <button class="btn" style="background:var(--c-informe);border-color:var(--c-informe)" onclick="renderInforme(); showToast('Informe generado con la información registrada')">🧾 Generar informe</button>
+    <button class="btn save" onclick="descargarPDF()">⬇️ Descargar en PDF</button>
+    <button class="btn ghost" style="border-color:var(--c-informe); color:var(--c-informe)" onclick="window.print()">🖨️ Imprimir</button>
+  </div>
+  <div id="informeBody"></div>`;
+}
+function renderInforme(){
+  const body = document.getElementById('informeBody');
+  if(!body) return;
+  const p = state.paciente, imc = calcIMC(), e = state.escalas;
+  function scaleRow(key,label,unit=''){
+    const d=e[key];
+    if(!d || d.score==null) return `<div class="kv"><span>${label}</span><span style="color:var(--ink-soft)">No evaluado</span></div>`;
+    return `<div class="kv"><span>${label}</span><span><b>${d.score}${unit}</b> — ${d.interpretacion||'Resultado registrado'}</span></div>`;
+  }
+  const nombre=p.nombres||'Paciente sin identificar';
+  const escalaCount=[e.barthel,e.lawtonEsc,e.tug,e.womac,e.mmse,e.yesavage,e.mna,e.tinettiTotal].filter(x=>x!=null).length;
+  const balanceTxt=state.balance.diferencia==null?'No calculado':state.balance.diferencia<0?'Déficit energético':state.balance.diferencia>0?'Superávit energético':'Balance equilibrado';
+  const frag=state.fragilidad.interpretacion||'No evaluado';
+  const diag=state.diagnostico.problemasFuncionales||[];
+  const riesgos=state.diagnostico.riesgos||[];
+  const conclusion=generarConclusion();
+
+  body.innerHTML = `
+    <div class="report-cover">
+      <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase">Fisioterapia · Geriatría</div>
+      <h1>Informe de Valoración Integral Geriátrica — V.I.G.</h1>
+      <p><b>Paciente:</b> ${nombre} · <b>H.C.:</b> ${p.historia||'—'}</p>
+      <p><b>Fecha de evaluación:</b> ${p.feval||new Date().toLocaleDateString('es-EC')} · <b>Generado:</b> ${new Date().toLocaleDateString('es-EC')}</p>
+      <div class="report-kpis">
+        <div class="report-kpi"><span>IMC</span><b>${imc?imc.toFixed(1):'—'}</b></div>
+        <div class="report-kpi"><span>Escalas/test</span><b>${escalaCount}/8</b></div>
+        <div class="report-kpi"><span>Fragilidad</span><b>${frag}</b></div>
+        <div class="report-kpi"><span>Balance</span><b>${balanceTxt}</b></div>
+      </div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-paciente)">
+      <div class="rb-head"><div class="rb-num">1</div><h3>Registro Integral del Paciente</h3></div>
+      <div class="kv"><span>Nombre</span><span>${p.nombres||'—'}</span></div>
+      <div class="kv"><span>Historia clínica</span><span>${p.historia||'—'}</span></div>
+      <div class="kv"><span>Sexo / Edad</span><span>${p.sexo||'—'} / ${p.edad||'—'} años</span></div>
+      <div class="kv"><span>Diagnóstico médico</span><span>${p.diagnosticoMedico||'—'}</span></div>
+      <div class="kv"><span>Motivo de consulta</span><span>${p.motivo||'—'}</span></div>
+      <div class="kv"><span>Peso / Talla</span><span>${state.clinica.peso||'—'} kg / ${state.clinica.talla||'—'} cm</span></div>
+      <div class="kv"><span>IMC</span><span>${imc?imc.toFixed(1)+' — '+imcInterp(imc).t:'—'}</span></div>
+      <div class="kv"><span>Signos vitales</span><span>FC ${state.clinica.fc||'—'} · FR ${state.clinica.fr||'—'} · PA ${state.clinica.pa||'—'} · EVA ${state.clinica.eva||'0'}/10</span></div>
+      <div class="kv"><span>Observaciones</span><span>${p.observaciones||'—'}</span></div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-escalas)">
+      <div class="rb-head"><div class="rb-num">2</div><h3>Escalas y Test Geriátricos</h3></div>
+      ${scaleRow('barthel','Índice de Barthel','/100')}
+      ${scaleRow('lawtonEsc','Lawton y Brody','/8')}
+      <div class="kv"><span>Tinetti (total)</span><span>${e.tinettiTotal!=null?`<b>${e.tinettiTotal}/28</b> — ${e.tinettiInterp}`:'No evaluado'}</span></div>
+      ${scaleRow('tug','Timed Up and Go',' s')}
+      ${scaleRow('womac','WOMAC','/96')}
+      ${scaleRow('mmse','MMSE','/30')}
+      ${scaleRow('yesavage','Yesavage (GDS-15)','/15')}
+      <div class="kv"><span>MNA (global)</span><span>${e.mna?.total!=null?`<b>${e.mna.total}/30</b> — ${e.mna.interpretacion}`:(e.mna?.cribaje!=null?`Cribaje: <b>${e.mna.cribaje}/14</b> — ${e.mna.interpretacionCribaje}`:'No evaluado')}</span></div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-nutricion)">
+      <div class="rb-head"><div class="rb-num">3</div><h3>Cálculo Nutricional Automatizado</h3></div>
+      <div class="kv"><span>IMC</span><span>${imc?imc.toFixed(1)+' — '+imcInterp(imc).t:'—'}</span></div>
+      <div class="kv"><span>Proteína diaria</span><span>${state.nutricion.proteina?state.nutricion.proteina.toFixed(1)+' g/día':'—'}</span></div>
+      <div class="kv"><span>Requerimiento calórico</span><span>${state.nutricion.requerimientoCalorico?state.nutricion.requerimientoCalorico.toFixed(0)+' kcal/día':'—'}</span></div>
+      <div class="kv"><span>Riesgo nutricional</span><span>${e.mna?.interpretacion||e.mnaCribaje?.interpretacion||'No determinado'}</span></div>
+      <div class="kv"><span>Masa muscular estimada</span><span>${state.tono.pantorrilla?'Proxy por CP: '+state.tono.pantorrilla+' cm':'No estimable con variables registradas'}</span></div>
+      <div class="kv"><span>Interpretación clínica fisioterapéutica</span><span>${imc?imcInterp(imc).t+'; integrar con fuerza, función y composición corporal.':'Completar antropometría.'}</span></div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-metabolismo)">
+      <div class="rb-head"><div class="rb-num">4</div><h3>Metabolismo Basal y Gasto Energético</h3></div>
+      <div class="kv"><span>Metabolismo basal</span><span>${state.metabolismo.mb?state.metabolismo.mb.toFixed(0)+' kcal/día':'—'}</span></div>
+      <div class="kv"><span>Gasto energético total</span><span>${state.metabolismo.get?state.metabolismo.get.toFixed(0)+' kcal/día':'—'}</span></div>
+      <div class="kv"><span>Factor de actividad</span><span>${state.metabolismo.factor||'—'}</span></div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-hidratacion)">
+      <div class="rb-head"><div class="rb-num">5</div><h3>Hidratación y Balance Hídrico</h3></div>
+      <div class="kv"><span>Requerimiento diario</span><span>${state.hidratacion.requerimiento?state.hidratacion.requerimiento.toFixed(0)+' ml':'—'}</span></div>
+      <div class="kv"><span>Consumo registrado</span><span>${state.hidratacion.consumoTotal?state.hidratacion.consumoTotal.toFixed(0)+' ml':'—'}</span></div>
+      <div class="kv"><span>Balance hídrico</span><span>${state.hidratacion.requerimiento!=null?((state.hidratacion.consumoTotal||0)-state.hidratacion.requerimiento).toFixed(0)+' ml':'—'}</span></div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-mets)">
+      <div class="rb-head"><div class="rb-num">6</div><h3>Sistema Energético y METs + Consumo Calórico y Balance Energético</h3></div>
+      <div class="kv"><span>MET-minutos semanales</span><span>${state.mets.totalSemanal?state.mets.totalSemanal.toFixed(0)+' (meta 600–1200)':'—'}</span></div>
+      <div class="kv"><span>Consumo calórico diario</span><span>${state.balance.consumo?state.balance.consumo.toFixed(0)+' kcal':'—'}</span></div>
+      <div class="kv"><span>GET</span><span>${state.balance.gasto?state.balance.gasto.toFixed(0)+' kcal':'—'}</span></div>
+      <div class="kv"><span>% consumo calórico diario</span><span>${state.balance.porcentaje?state.balance.porcentaje.toFixed(1)+'%':'—'}</span></div>
+      <div class="kv"><span>Balance energético</span><span>${state.balance.diferencia!=null?(state.balance.diferencia>=0?'+':'')+state.balance.diferencia.toFixed(0)+' kcal':'—'}</span></div>
+      <div class="kv"><span>Interpretación</span><span>${balanceTxt}</span></div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-dinamometria)">
+      <div class="rb-head"><div class="rb-num">7</div><h3>Fuerza de Agarre / Dinamometría</h3></div>
+      <div class="kv"><span>Fuerza de agarre</span><span>${state.dinamometria.fuerza?state.dinamometria.fuerza+' kg':'—'}</span></div>
+      <div class="kv"><span>% respecto al punto de corte</span><span>${state.dinamometria.porcentaje?state.dinamometria.porcentaje.toFixed(0)+'%':'—'}</span></div>
+      <div class="kv"><span>Clasificación</span><span>${state.dinamometria.dinapenia===true?'Dinapenia':state.dinamometria.dinapenia===false?'Sin dinapenia':'—'}</span></div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-fragilidad)">
+      <div class="rb-head"><div class="rb-num">8</div><h3>Clasificación de Fragilidad</h3></div>
+      <div class="kv"><span>Criterios de Fried presentes</span><span>${state.fragilidad.score!=null?state.fragilidad.score+'/5':'—'}</span></div>
+      <div class="kv"><span>Clasificación</span><span>${frag}</span></div>
+      <div class="kv"><span>Recomendación</span><span>${state.fragilidad.recomendacion||'—'}</span></div>
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-diagnostico)">
+      <div class="rb-head"><div class="rb-num">9</div><h3>Interpretación Clínica Integral y Diagnóstico Fisioterapéutico</h3></div>
+      <p><b>Principales problemas funcionales</b></p>
+      ${diag.length?`<ul>${diag.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p style="color:var(--ink-soft)">No se han generado problemas funcionales automáticamente.</p>'}
+      <p><b>Factores de riesgo</b></p>
+      ${riesgos.length?`<ul>${riesgos.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p style="color:var(--ink-soft)">No se han registrado factores de riesgo.</p>'}
+    </div>
+
+    <div class="report-block" style="--accent:var(--c-informe)">
+      <div class="rb-head"><div class="rb-num">10</div><h3>Conclusión y Recomendaciones Fisioterapéuticas</h3></div>
+      <div class="report-conclusion"><b>Conclusión clínica:</b><br>${conclusion}</div>
+      <div style="margin-top:15px"><b>Recomendaciones generales</b>
+        <ul class="report-recs">
+          <li>Individualizar ejercicio terapéutico según fuerza, equilibrio, movilidad, tolerancia y objetivos funcionales.</li>
+          <li>Priorizar prevención de caídas cuando existan alteraciones de equilibrio, marcha o riesgos ambientales.</li>
+          <li>Realizar seguimiento de hidratación, ingesta y estado nutricional; derivar a nutrición cuando corresponda.</li>
+          <li>Reevaluar periódicamente las escalas y resultados objetivos para documentar evolución.</li>
+          <li>Coordinar seguimiento interdisciplinario ante hallazgos nutricionales, cognitivos, emocionales o médicos relevantes.</li>
+        </ul>
+      </div>
+      ${scienceNote('informe')}
+    </div>
+
+    <div class="report-footer">
+      <b>Nota profesional:</b> Este informe es una herramienta de apoyo para la valoración fisioterapéutica. Los resultados automatizados deben ser verificados por el profesional antes de tomar decisiones clínicas. Las fórmulas y puntos de corte se presentan con la fuente indicada en cada módulo.
+    </div>
+  `;
+}
+function generarConclusion(){
+  const parts=[];
+  const e=state.escalas;
+  if(e.barthel?.interpretacion) parts.push('el nivel de independencia funcional corresponde a '+e.barthel.interpretacion.toLowerCase());
+  if(e.tinettiInterp) parts.push('el resultado global de Tinetti indica '+e.tinettiInterp.toLowerCase());
+  if(state.fragilidad.interpretacion) parts.push('el fenotipo de Fried se clasifica como '+state.fragilidad.interpretacion.toLowerCase());
+  if(state.dinamometria.dinapenia!=null) parts.push(state.dinamometria.dinapenia?'se identifica fuerza de prensión por debajo del punto de corte seleccionado':'la fuerza de prensión se encuentra por encima del punto de corte seleccionado');
+  if(e.mna?.interpretacion) parts.push('el cribado nutricional corresponde a '+e.mna.interpretacion.toLowerCase());
+  else if(e.mna?.interpretacionCribaje) parts.push('el cribado nutricional corresponde a '+e.mna.interpretacionCribaje.toLowerCase());
+  if(state.balance.diferencia!=null) parts.push('el balance energético registrado es '+(state.balance.diferencia<0?'negativo (déficit)':state.balance.diferencia>0?'positivo (superávit)':'equilibrado'));
+  if(!parts.length) return 'No es posible establecer una conclusión automática suficiente porque aún faltan resultados de valoración. Complete los módulos requeridos y genere nuevamente el informe.';
+  return 'La valoración integral evidencia que '+parts.join('; ')+'. Estos hallazgos deben interpretarse conjuntamente con la anamnesis, exploración física, contexto biopsicosocial y objetivos funcionales del paciente. Se recomienda priorizar los problemas que afecten la seguridad, movilidad, independencia y participación, y realizar seguimiento interdisciplinario cuando corresponda.';
+}
+async function descargarPDF(){
+  renderInforme();
+
+  const elx = document.getElementById('informeBody');
+  if(!elx){
+    showToast('No se encontró el informe para generar el PDF.');
+    return;
+  }
+
+  // Verificar que la librería de PDF esté disponible.
+  if(typeof html2pdf === 'undefined'){
+    showToast('No se pudo cargar el generador de PDF. Usa "Imprimir" y selecciona "Guardar como PDF".');
+    window.print();
+    return;
+  }
+
+  document.body.classList.add('pdf-export');
+
+  // Nombre de archivo seguro: paciente + fecha.
+  const nombrePaciente = (state.paciente.nombres || 'paciente')
+    .trim()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]/g, '');
+
+  const fecha = new Date().toISOString().slice(0,10);
+  const nombreArchivo = `Informe_VIG_Valoracion_Integral_${nombrePaciente || 'paciente'}_${fecha}.pdf`;
+
+  const opt = {
+    margin: [10, 10, 12, 10],
+    filename: nombreArchivo,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      backgroundColor: '#ffffff'
+    },
+    pagebreak: {
+      mode: ['css', 'legacy'],
+      avoid: ['.report-block', '.card', 'table', 'tr']
+    },
+    jsPDF: {
+      unit: 'mm',
+      format: 'a4',
+      orientation: 'portrait',
+      compress: true
+    }
+  };
+
+  showToast('Generando PDF…');
+
+  try {
+    await html2pdf().set(opt).from(elx).save();
+    showToast('PDF descargado correctamente');
+  } catch(error) {
+    console.error('Error al generar PDF:', error);
+    showToast('No se pudo generar el PDF. Puedes usar "Imprimir" → "Guardar como PDF".');
+  } finally {
+    document.body.classList.remove('pdf-export');
+  }
+}
+
+/* =========================================================
+   PACIENTE DE EJEMPLO
+========================================================= */
+function setVal(id,val){ const e=document.getElementById(id); if(e){ e.value=val; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); } }
+function setPillsByLabels(pgId, labels){
+  const cont = document.getElementById('pg-'+pgId);
+  if(!cont) return;
+  cont.querySelectorAll('.pill').forEach(p=>{
+    if(labels.includes(p.textContent.trim())){ p.classList.add('selected'); }
+  });
+  state.antecedentes[pgId] = labels.slice();
+}
+function fillMiddleOption(key, scaleObj, skip=[]){
+  const answers = new Array(scaleObj.items.length).fill(null);
+  scaleObj.items.forEach((it,i)=>{
+    if(skip.includes(i)) return;
+    const mid = Math.floor((it.opts.length-1)/2);
+    answers[i] = it.opts[mid][1];
+  });
+  state.escalas[key] = {answers};
+  const answered = answers.filter(a=>a!=null).length;
+  if(answered===scaleObj.items.length){
+    const score = answers.reduce((a,b)=>a+b,0);
+    state.escalas[key].score = score;
+    state.escalas[key].interpretacion = scaleObj.interpret(score).t;
+  }
+}
+function cargarEjemplo(){
+  // --- Identificación ---
+  state.paciente = {
+    nombres:'María Esperanza Zambrano Ríos', historia:'HC-2026-0148', edad:'74', sexo:'F',
+    fnac:'1951-05-14', feval:new Date().toISOString().slice(0,10), cedula:'0912345678',
+    contacto:'0991234567', direccion:'Cdla. Los Ceibos, Guayaquil', cuidador:'Jenny Zambrano (hija)',
+    diagnosticoMedico:'Osteoartrosis de rodilla bilateral, HTA controlada',
+    motivo:'Dificultad para caminar distancias largas y dolor en rodillas',
+    observaciones:'Paciente colaboradora, orientada, acude acompañada de su hija.'
+  };
+  // --- Antecedentes / anamnesis ---
+  const ant = {
+    personales:['HTA','Artrosis'], familiares:['Diabetes','HTA'], quirurgicos:['Ninguno'], traumaticos:['Ninguno'], actuales:['Osteoartrosis'],
+    alergias:['Ninguna'], habitos:['Sedentario'], sueno:['Sueño fragmentado'], caidas:['1 caída'], ayudas:['Bastón'],
+    escaleras:['Con pasamanos'], iluminacion:['Adecuada'], obstaculos:['Sin obstáculos'], alfombras:['Fijas'],
+    bano:['Con barras de apoyo'], dormitorio:['Cama de altura adecuada'], barras:['Presentes'], riesgoCasa:['Moderado'],
+    conQuienVive:['Familia'], redApoyo:['Fuerte'], cuidadorPrincipal:['Familiar'], relacionesSociales:['Activas'],
+    economica:['Estable'], participacion:['Ocasional'], condDomicilio:['Adecuadas']
+  };
+  state.antecedentes = {};
+  state.farmaco = [{nombre:'Losartán',dosis:'50 mg',frecuencia:'1 vez al día',tiempo:'3 años'},{nombre:'Paracetamol',dosis:'500 mg',frecuencia:'Según dolor',tiempo:'Ocasional'}];
+  state.clinica = {fc:'78', fr:'18', pa:'128/82', peso:'68', talla:'156', eva:'4'};
+  state.dinamometria.fuerza = '15';
+  state.fragilidad.criterios = {peso:false, agotamiento:true, actividad:true, lentitud:true, debilidad:false};
+  state.metabolismo.factor = '1.375';
+  state.nutricion.nivel = 'ligera';
+
+  // --- Reflejar en DOM (módulo Paciente) ---
+  setVal('f_nombres',state.paciente.nombres); setVal('f_historia',state.paciente.historia);
+  setVal('f_fnac',state.paciente.fnac); setVal('f_feval',state.paciente.feval);
+  setVal('f_cedula',state.paciente.cedula); setVal('f_contacto',state.paciente.contacto);
+  setVal('f_direccion',state.paciente.direccion); setVal('f_cuidador',state.paciente.cuidador);
+  setVal('f_diagnosticoMedico',state.paciente.diagnosticoMedico); setVal('f_motivo',state.paciente.motivo);
+  setVal('f_observaciones',state.paciente.observaciones);
+  updateEdad('74'); setSexo('F');
+  setVal('f_fc',state.clinica.fc); setVal('f_fr',state.clinica.fr); setVal('f_pa',state.clinica.pa);
+  updatePeso('68'); updateTalla('156');
+  setVal('f_eva',state.clinica.eva); document.getElementById('evaVal').textContent = state.clinica.eva;
+
+  Object.keys(ant).forEach(k=>setPillsByLabels(k, ant[k]));
+
+  document.getElementById('farmacoList').innerHTML='';
+  state.farmaco.forEach((f,idx)=>{
+    document.getElementById('farmacoList').appendChild(el(`<div class="grid" style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px dashed var(--line)">
+      <div class="field"><label>Medicamento</label><input value="${f.nombre}" oninput="state.farmaco[${idx}].nombre=this.value"></div>
+      <div class="field"><label>Dosis</label><input value="${f.dosis}" oninput="state.farmaco[${idx}].dosis=this.value"></div>
+      <div class="field"><label>Frecuencia</label><input value="${f.frecuencia}" oninput="state.farmaco[${idx}].frecuencia=this.value"></div>
+      <div class="field"><label>Tiempo de uso</label><input value="${f.tiempo}" oninput="state.farmaco[${idx}].tiempo=this.value"></div>
+    </div>`));
+  });
+
+  // Fuerza muscular (ejemplo: 4/5 general, 3/5 en rodillas)
+  const fuerzaEj = {'Cuello':'4','Hombro':'4','Codo':'4','Muñeca / mano':'4','Tronco':'4','Cadera':'3','Rodilla':'3','Tobillo / pie':'4'};
+  Object.keys(fuerzaEj).forEach(z=>{
+    const zid=slug(z);
+    setVal('fuerza_'+zid+'_der', fuerzaEj[z]); setVal('fuerza_'+zid+'_izq', fuerzaEj[z]);
+    state.fuerza[z+'_der']=fuerzaEj[z]; state.fuerza[z+'_izq']=fuerzaEj[z];
+  });
+  // Tono muscular
+  ['Miembro superior','Miembro inferior','Tronco / axial'].forEach(z=>{
+    const zid=slug(z);
+    setVal('tono_'+zid+'_der','Normotónico'); setVal('tono_'+zid+'_izq','Normotónico');
+    state.tono[z+'_der']='Normotónico'; state.tono[z+'_izq']='Normotónico';
+  });
+  setVal('f_pantorrilla','32'); setVal('f_muslo','44'); setVal('f_brazoCirc','26'); setVal('f_longMI','86');
+  state.tono.pantorrilla='32'; state.tono.muslo='44'; state.tono.brazo='26'; state.tono.longitudMI='86';
+
+  // Goniometría: rellenar rodilla y cadera como ejemplo representativo
+  ['rodilla_flexion','rodilla_extension'].forEach((id,i)=>{
+    setVal(id+'_der', i===0?'130':'0'); setVal(id+'_izq', i===0?'128':'0');
+    setVal(id+'_eval','on');
+    state.goniometria[id+'_der']= i===0?'130':'0'; state.goniometria[id+'_izq']= i===0?'128':'0';
+  });
+  const cad = ['cadera_abduccion','cadera_flexion'];
+  cad.forEach((id,i)=>{ setVal(id+'_der', i===0?'40':'115'); setVal(id+'_izq', i===0?'38':'112');
+    state.goniometria[id+'_der']= i===0?'40':'115'; state.goniometria[id+'_izq']= i===0?'38':'112'; });
+
+  // --- Nutrición: comidas de ejemplo ---
+  state.nutricion.consumo = [
+    {comida:'Desayuno',nombre:'Bolón de verde con queso',porciones:1,kcal:280},
+    {comida:'Almuerzo',nombre:'Arroz con menestra y pescado',porciones:1,kcal:560},
+    {comida:'Merienda / Cena',nombre:'Sopa de verduras',porciones:1,kcal:200},
+  ];
+  const nutTbl = document.getElementById('comidaTable'); if(nutTbl) renderComidaTable();
+  setVal('f_nivelActividad','ligera'); calcNutricion();
+
+  // --- Hidratación ---
+  state.hidratacion.consumoLiquidos = [{nombre:'Agua (1 botella, 500ml)',porciones:2,ml:1000},{nombre:'Infusión / té (1 taza, 200ml)',porciones:1,ml:200}];
+  if(document.getElementById('bebidaTable')) renderBebidaTable();
+  calcHidratacion();
+
+  // --- METs ---
+  state.mets.actividades = [{nombre:'Caminar lento (3 km/h)',met:2.5,minutos:20,dias:4,metMinSem:200},{nombre:'Ejercicios de equilibrio',met:2.5,minutos:15,dias:3,metMinSem:112.5}];
+  if(document.getElementById('metActividadTable')) renderMetsTable();
+
+  setVal('f_factorActividad','1.375'); calcMetabolismo();
+  setVal('f_fuerzaDinamometria','15'); calcDinamometria();
+  Object.keys(state.fragilidad.criterios).forEach(id=>{
+    const chk = document.getElementById('chk-'+id);
+    if(chk){ chk.checked = state.fragilidad.criterios[id]; document.getElementById('opt-'+id).classList.toggle('opt-selected', chk.checked); }
+  });
+  calcFragilidad();
+  calcBalanceEnergetico();
+
+  // --- Escalas (ejemplo de caso moderado, en estado — no requiere pestaña activa) ---
+  fillMiddleOption('barthel', BARTHEL);
+  fillMiddleOption('lawtonEsc', LAWTON);
+  fillMiddleOption('tinettiEq', TINETTI_EQ);
+  fillMiddleOption('tinettiMa', TINETTI_MA);
+  const eq=state.escalas.tinettiEq.score, ma=state.escalas.tinettiMa.score;
+  state.escalas.tinettiTotal = eq+ma; state.escalas.tinettiInterp = interpretTinettiTotal(eq+ma).t;
+  fillMiddleOption('yesavage', YESAVAGE);
+  fillMiddleOption('mnaEval', MNA_EVAL);
+  fillMiddleOption('mnaCribaje', MNA_CRIBAJE, [5]);
+  const imcVal = calcIMC();
+  let ptsF = 0; if(imcVal!=null){ if(imcVal<19)ptsF=0; else if(imcVal<21)ptsF=1; else if(imcVal<23)ptsF=2; else ptsF=3; }
+  state.escalas.mnaCribaje.answers[5]=ptsF;
+  state.escalas.mnaCribaje.score = state.escalas.mnaCribaje.answers.reduce((a,b)=>a+b,0);
+  state.escalas.mnaCribaje.interpretacion = MNA_CRIBAJE.interpret(state.escalas.mnaCribaje.score).t;
+  state.escalas.mna = {cribaje:state.escalas.mnaCribaje.score, interpretacionCribaje:state.escalas.mnaCribaje.interpretacion, evaluacion:state.escalas.mnaEval.score};
+  state.escalas.mna.total = state.escalas.mna.cribaje + state.escalas.mna.evaluacion;
+  state.escalas.mna.interpretacion = interpretMnaGlobal(state.escalas.mna.total).t;
+  state.escalas.tug = {score:14.5, interpretacion:'Fragilidad — riesgo de caídas'};
+  womacAnswers.womacA = WOMAC.dolor.map(()=>2);
+  womacAnswers.womacB = WOMAC.rigidez.map(()=>1);
+  womacAnswers.womacC = WOMAC.funcion.map(()=>2);
+  const wd=womacAnswers.womacA.reduce((a,b)=>a+b,0), wr=womacAnswers.womacB.reduce((a,b)=>a+b,0), wf=womacAnswers.womacC.reduce((a,b)=>a+b,0);
+  const wt=wd+wr+wf; const wInterp = WOMAC.interpret((wt/96)*100);
+  state.escalas.womac = {score:wt, dolor:wd, rigidez:wr, funcion:wf, interpretacion:wInterp.t, cls:wInterp.c};
+  MMSE.groups.forEach((g,gi)=>{ g.items.forEach((it,ii)=>{ mmseAnswers[gi][ii]=1; }); });
+  mmseAnswers[3][3]=0; mmseAnswers[3][4]=0; // pequeño déficit en atención/cálculo
+  const mmseScore = mmseAnswers.flat().reduce((a,b)=>a+b,0);
+  state.escalas.mmse = {score:mmseScore, interpretacion:MMSE.interpret(mmseScore).t};
+
+  // Refrescar la pestaña de escalas actualmente visible (si corresponde)
+  const activeSub = document.querySelector('#escalaSubtabs .subtab.active');
+  if(activeSub) showEscalaTab(activeSub.dataset.tab);
+
+  generarDiagnostico();
+  saveVitals();
+  showToast('Paciente de ejemplo cargado correctamente');
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+function buildMain(){
+  document.getElementById('main').innerHTML = `
+    <section class="section active" id="section-paciente">${renderPaciente()}</section>
+    <section class="section" id="section-escalas">${renderEscalas()}</section>
+    <section class="section" id="section-nutricion">${renderNutricion()}</section>
+    <section class="section" id="section-metabolismo">${renderMetabolismo()}</section>
+    <section class="section" id="section-hidratacion">${renderHidratacion()}</section>
+    <section class="section" id="section-mets">${renderMets()}</section>
+    <section class="section" id="section-dinamometria">${renderDinamometria()}</section>
+    <section class="section" id="section-fragilidad">${renderFragilidad()}</section>
+    <section class="section" id="section-diagnostico">${renderDiagnostico()}</section>
+    <section class="section" id="section-informe">${renderInformeShell()}</section>
+  `;
+  showEscalaTab('barthel');
+  syncSexoPills();
+}
+buildNav();
+buildMain();
+goTo('paciente');
+</script>
+</body>
+</html>
